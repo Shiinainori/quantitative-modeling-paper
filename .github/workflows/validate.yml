@@ -18,7 +18,7 @@ jobs:
           python -m pip install -r requirements-dev.txt
       - name: Run tests
         run: python -m unittest discover -s tests -p "test_*.py"
-      - name: Run portable self-check
-        run: python scripts/self_check.py --root .
       - name: Verify manifest
         run: python scripts/skill_manifest.py --root . --check
+      - name: Run portable self-check
+        run: python scripts/self_check.py --root .
