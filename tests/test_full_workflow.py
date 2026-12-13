@@ -1,0 +1,223 @@
+from __future__ import annotations
+
+import hashlib
+import json
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+
+SKILL_ROOT = Path(__file__).resolve().parents[1]
+INIT = SKILL_ROOT / "scripts" / "init_project.py"
+WORKFLOW = SKILL_ROOT / "scripts" / "workflow_check.py"
+
+
+class FullWorkflowTests(unittest.TestCase):
+    def test_complete_fixture_passes_all_structural_gates(self) -> None:
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp) / "project"
+            subprocess.run(
+                [sys.executable, str(INIT), "--root", str(root), "--title", "Complete Fixture"],
+                check=True,
+                capture_output=True,
+                text=True,
+            )
+
+            sources = json.loads((root / "inputs" / "SOURCES.json").read_text(encoding="utf-8"))
+            sources["sources"] = [{"path": "inputs/problem.txt", "kind": "problem", "sha256": "fixture"}]
+            (root / "inputs" / "SOURCES.json").write_text(json.dumps(sources), encoding="utf-8")
+            (root / "analysis" / "PROBLEM_TYPE.json").write_text(
+                json.dumps(
+                    {
+                        "schema_version": 1,
+                        "primary_type": "resource_optimization_uncertainty",
+                        "classification_evidence": ["fixture capability vocabulary"],
+                    }
+                ),
+                encoding="utf-8",
+            )
+
+            (root / "analysis" / "PROBLEM_ANALYSIS.md").write_text(
+                "# Problem Analysis\n"
+                "## Problem understanding\n"
+                "## Subproblems\n"
+                "## Assumptions\n"
+                "## Validation strategy\n"
+                "## Capability map\n",
+                encoding="utf-8",
+            )
+            (root / "analysis" / "CAPABILITY_CHECKLIST.json").write_text(
+                json.dumps(
+                    {
+                        "schema_version": 1,
+                        "capabilities": [
+                            {
+                                "id": "Q1-C1",
+                                "name": "feasible result",
+                                "falsifiable_check": "residual <= tolerance",
+                            }
+                        ],
+                    }
+                ),
+                encoding="utf-8",
+            )
+
+            (root / "model" / "MODELING_REPORT.md").write_text(
+                "# Modeling Report\n"
+                "## Assumptions\n"
+                "## Notation and units\n"
+                "## Model for Q1\n"
+                "## Validation\n"
+                "## Limitations\n",
+                encoding="utf-8",
+            )
+            (root / "model" / "MODEL_CONTRACT.json").write_text(
+                json.dumps({"schema_version": 1, "questions": [{"id": "Q1"}]}),
+                encoding="utf-8",
+            )
+
+            (root / "code" / "main.py").write_text("print('fixture')\n", encoding="utf-8")
+            (root / "RESULTS.json").write_text(
+                json.dumps(
+                    {
+                        "schema_version": 1,
+                        "run": {"status": "success"},
+                        "questions": {"Q1": {"status": "success", "metrics": {}}},
+                    }
+                ),
+                encoding="utf-8",
+            )
+            (root / "RESULTS.md").write_text("# Results\nQ1 passed.\n", encoding="utf-8")
+            (root / "audit" / "CAPABILITY_AUDIT.json").write_text(
+                json.dumps(
+                    {
+                        "schema_version": 1,
+                        "capabilities": [
+                            {"id": "Q1-C1", "required": True, "status": "pass", "evidence": []}
+                        ],
+                    }
+                ),
+                encoding="utf-8",
+            )
+
+            figure_file = root / "figures" / "fig_q1.pdf"
+            figure_file.write_text("%PDF-1.4\nfixture figure\n", encoding="utf-8")
+            figure_source = root / "figures" / "make_q1.py"
+            figure_source.write_text("print('figure')\n", encoding="utf-8")
+            (root / "figures" / "FIGURES.json").write_text(
+                json.dumps(
+                    {
+                        "schema_version": 2,
+                        "figures": [
+                            {
+                                "id": "fig_q1",
+                                "kind": "data",
+                                "file": "figures/fig_q1.pdf",
+                                "source": "figures/make_q1.py",
+                                "data": ["RESULTS.json#/questions/Q1"],
+                                "purpose": "show Q1 evidence",
+                                "output_kind": "vector",
+                                "palette_profile": "competition-safe",
+                                "redundant_encoding": ["line_style", "marker"],
+                                "argument_role": "main_result",
+                                "chart_type": "line",
+                                "supported_claim": "Q1 result supports the model comparison.",
+                                "manuscript_section": "sec:q1-results",
+                                "comparison": "model versus baseline",
+                                "data_keys": ["RESULTS.json#/questions/Q1"],
+                                "tool": "matplotlib",
+                                "visual_checks": [
+                                    "grayscale",
+                                    "contrast",
+                                    "font_size",
+                                    "clipping",
+                                    "source_data",
+                                ],
+                            }
+                        ],
+                    }
+                ),
+                encoding="utf-8",
+            )
+            (root / "figures" / "FIGURE_REPORT.md").write_text(
+                "# Figure Report\nRendered and inspected.\n",
+                encoding="utf-8",
+            )
+
+            raw = b'{"message":{"title":["A Verified Source"]}}'
+            raw_dir = root / "references" / "raw"
+            raw_dir.mkdir(parents=True, exist_ok=True)
+            (raw_dir / "source.raw").write_bytes(raw)
+            ledger_row = {
+                "record_id": "crossref:10.5555/fixture",
+                "provider": "crossref",
+                "provider_id": "10.5555/fixture",
+                "query": "fixture",
+                "retrieved_at": "2026-01-01T00:00:00Z",
+                "title": "A Verified Source",
+                "doi": "10.5555/fixture",
+                "raw_file": "raw/source.raw",
+                "raw_sha256": hashlib.sha256(raw).hexdigest(),
+            }
+            (root / "references" / "literature.jsonl").write_text(
+                json.dumps(ledger_row) + "\n",
+                encoding="utf-8",
+            )
+
+            (root / "paper" / "main.tex").write_text(
+                "\\documentclass{article}\n"
+                "\\begin{document}\n"
+                "\\input{sections/intro}\n"
+                "\\bibliographystyle{plain}\n"
+                "\\bibliography{references}\n"
+                "\\end{document}\n",
+                encoding="utf-8",
+            )
+            (root / "paper" / "sections" / "intro.tex").write_text(
+                "See~\\cite{source2026verified}.\n",
+                encoding="utf-8",
+            )
+            (root / "paper" / "references.bib").write_text(
+                "@article{source2026verified,\n"
+                "  title={A Verified Source},\n"
+                "  doi={10.5555/fixture},\n"
+                "  year={2026}\n"
+                "}\n",
+                encoding="utf-8",
+            )
+            literature_audit = {
+                "schema_version": 1,
+                "generated_at": "2026-01-01T00:00:00Z",
+                "passed": True,
+                "mode": {"strict": True, "online": "required"},
+                "problems": [],
+                "warnings": [],
+            }
+            (root / "references" / "LITERATURE_AUDIT.json").write_text(
+                json.dumps(literature_audit),
+                encoding="utf-8",
+            )
+
+            (root / "paper" / "main.pdf").write_bytes(b"%PDF-1.4\nfixture paper\n%%EOF\n")
+            (root / "paper" / "COMPILE_REPORT.md").write_text(
+                "# Compile Report\nPASS\n",
+                encoding="utf-8",
+            )
+
+            result = subprocess.run(
+                [sys.executable, str(WORKFLOW), "--root", str(root), "--stage", "all"],
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+                errors="replace",
+            )
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            report = json.loads((root / "audit" / "WORKFLOW_CHECK.json").read_text(encoding="utf-8"))
+            self.assertTrue(report["passed"])
+            self.assertEqual(report["summary"]["failed"], 0)
+
+
+if __name__ == "__main__":
+    unittest.main()

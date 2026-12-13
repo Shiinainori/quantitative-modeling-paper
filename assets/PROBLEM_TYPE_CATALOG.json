@@ -1,0 +1,158 @@
+{
+  "schema_version": 1,
+  "catalog_version": "0.5.0",
+  "status": "derived_playbook",
+  "provenance": {
+    "source": "Official CUMCM problem statements downloaded from the contest site and locally extracted for 2024 and 2025.",
+    "source_registry": "work/competition-corpus-v05/problem_packages/DOWNLOAD_REGISTRY.json",
+    "use": "Problem-type planning and evidence requirements. This is not an official template and does not make section order mandatory.",
+    "examples_are_not_outputs": true
+  },
+  "problem_examples": [
+    {
+      "id": "CUMCM-2024-A",
+      "title": "Bench-dragon spiral motion",
+      "primary_type": "mechanism_dynamic_geometry",
+      "secondary_types": ["dynamic_simulation", "collision_optimization"],
+      "required_outputs": ["per-second positions and velocities", "collision termination time", "minimum pitch", "symmetric exit trajectory"],
+      "hard_structure_signals": ["parameterized geometry", "kinematic recursion", "collision clearance", "numerical simulation", "scenario recurrence"]
+    },
+    {
+      "id": "CUMCM-2024-B",
+      "title": "Production-process decisions",
+      "primary_type": "decision_under_uncertainty",
+      "secondary_types": ["statistical_inference", "dynamic_programming"],
+      "required_outputs": ["sampling plan", "inspection/disassembly decisions", "multi-stage policy", "posterior-aware policy"],
+      "hard_structure_signals": ["hypothesis test", "expected cost", "state space", "policy comparison", "uncertainty propagation"]
+    },
+    {
+      "id": "CUMCM-2024-C",
+      "title": "Crop planting strategy",
+      "primary_type": "resource_optimization_uncertainty",
+      "secondary_types": ["multi_objective_optimization", "scenario_robustness"],
+      "required_outputs": ["2024-2030 planting plans", "uncertainty-aware plan", "correlation-aware comparison"],
+      "hard_structure_signals": ["land and rotation constraints", "demand surplus treatment", "scenario generation", "risk-return trade-off", "solver feasibility"]
+    },
+    {
+      "id": "CUMCM-2024-D",
+      "title": "Depth-charge hit probability",
+      "primary_type": "stochastic_geometry_probability",
+      "secondary_types": ["numerical_optimization", "sensitivity_analysis"],
+      "required_outputs": ["hit-probability formula", "optimal release and fuse parameters", "multi-bomb array design"],
+      "hard_structure_signals": ["random geometry", "truncated distribution", "event decomposition", "probability integral", "parameter optimization"]
+    },
+    {
+      "id": "CUMCM-2024-E",
+      "title": "Traffic-flow management",
+      "primary_type": "prediction_control_system",
+      "secondary_types": ["time-series_analysis", "optimization", "intervention_evaluation"],
+      "required_outputs": ["time-period flow estimates", "signal timing", "cruising-vehicle detection", "parking demand", "policy effect"],
+      "hard_structure_signals": ["data cleaning", "temporal segmentation", "OD inference", "control optimization", "before-after comparison"]
+    },
+    {
+      "id": "CUMCM-2025-A",
+      "title": "Smoke-screen interception strategy",
+      "primary_type": "mechanism_dynamic_geometry",
+      "secondary_types": ["dynamic_optimization", "multi-agent_scheduling"],
+      "required_outputs": ["coverage duration", "release strategy", "multi-bomb schedule", "multi-drone multi-missile schedule"],
+      "hard_structure_signals": ["relative motion", "visibility geometry", "time windows", "decision variables", "scenario scaling"]
+    },
+    {
+      "id": "CUMCM-2025-B",
+      "title": "Silicon-carbide epitaxial thickness",
+      "primary_type": "inverse_measurement_estimation",
+      "secondary_types": ["signal_processing", "model_selection"],
+      "required_outputs": ["thickness model", "estimation algorithm", "reliability analysis", "multi-beam interference diagnostics"],
+      "hard_structure_signals": ["physical derivation", "frequency-domain estimation", "robustness check", "model-condition diagnostics", "uncertainty"]
+    },
+    {
+      "id": "CUMCM-2025-C",
+      "title": "NIPT timing and fetal abnormality classification",
+      "primary_type": "risk_classification_time_series",
+      "secondary_types": ["longitudinal_modeling", "grouping", "classification"],
+      "required_outputs": ["association model", "BMI groups and timing", "risk-minimizing policy", "female-fetus classifier"],
+      "hard_structure_signals": ["longitudinal observations", "group boundary optimization", "error analysis", "class imbalance", "clinical decision threshold"]
+    },
+    {
+      "id": "CUMCM-2025-D",
+      "title": "Mine water inrush and escape routing",
+      "primary_type": "network_simulation_path_planning",
+      "secondary_types": ["hydraulic_simulation", "dynamic_shortest_path"],
+      "required_outputs": ["network flow evolution", "initial escape paths", "second-source flow", "updated escape paths"],
+      "hard_structure_signals": ["network topology", "dynamic edge costs", "time-dependent simulation", "feasibility", "route stability"]
+    },
+    {
+      "id": "CUMCM-2025-E",
+      "title": "AI-assisted physical-fitness testing",
+      "primary_type": "pose_kinematics_prediction",
+      "secondary_types": ["event_detection", "feature_selection", "intervention_prediction"],
+      "required_outputs": ["takeoff and landing times", "airborne-phase description", "performance factors", "score prediction", "training recommendation"],
+      "hard_structure_signals": ["keypoint preprocessing", "event detection", "feature engineering", "out-of-sample validation", "counterfactual improvement"]
+    }
+  ],
+  "archetypes": {
+    "mechanism_dynamic_geometry": {
+      "question_moves": ["define coordinates and state variables", "derive constraints from geometry and physics", "solve state evolution", "validate residuals or limiting cases", "optimize a decision variable", "test scenario boundary"],
+      "required_roles": ["problem_framing", "assumptions_and_scope", "model_formulation", "solution_method", "validation", "results_and_mechanism", "limitations"],
+      "recommended_evidence": ["scaled geometry schematic", "trajectory or field profile", "collision or feasibility margin", "convergence or residual check", "parameter sensitivity", "scenario comparison"],
+      "common_failures": ["listing formulas without a coordinate contract", "showing output tables without interpreting motion", "claiming feasibility without a clearance margin", "testing one scenario only"],
+      "planning_questions": ["What state and time convention makes the problem well-posed?", "Which constraint is decisive at the boundary?", "What observable falsifies the chosen approximation?"]
+    },
+    "decision_under_uncertainty": {
+      "question_moves": ["define the decision tree or state space", "state the objective and risk criterion", "estimate uncertain inputs", "solve the policy", "compare with a naive baseline", "propagate uncertainty and test policy stability"],
+      "required_roles": ["problem_framing", "assumptions_and_scope", "model_formulation", "solution_method", "results_and_mechanism", "validation", "limitations"],
+      "recommended_evidence": ["decision-tree diagram", "expected-cost decomposition", "policy table", "baseline comparison", "posterior or scenario sensitivity", "failure case"],
+      "common_failures": ["reporting a policy without its objective", "mixing cost units", "ignoring uncertainty in downstream decisions", "using one point estimate as proof of robustness"],
+      "planning_questions": ["What is the decision object and loss function?", "Which uncertainties are identified from data?", "When does the optimal policy switch?"]
+    },
+    "resource_optimization_uncertainty": {
+      "question_moves": ["specify feasible allocation constraints", "define surplus or shortage treatment", "solve the deterministic baseline", "generate uncertainty scenarios", "compare risk-aware plans", "explain structural changes in the plan"],
+      "required_roles": ["problem_framing", "assumptions_and_scope", "model_formulation", "solution_method", "results_and_mechanism", "validation", "limitations"],
+      "recommended_evidence": ["constraint map", "allocation heatmap or timeline", "objective decomposition", "scenario fan chart", "constraint residuals", "sensitivity or Pareto comparison"],
+      "common_failures": ["showing a schedule without feasibility checks", "using arbitrary weights without justification", "ignoring rotation or capacity constraints", "confusing scenario variation with true optimization"],
+      "planning_questions": ["Which constraints bind in the selected plan?", "How does surplus treatment change the optimum?", "Which uncertain parameter changes the plan structure?"]
+    },
+    "stochastic_geometry_probability": {
+      "question_moves": ["define random variables and event geometry", "partition the probability event", "derive or integrate the probability", "maximize over controllable parameters", "validate limiting cases", "analyze parameter sensitivity"],
+      "required_roles": ["problem_framing", "assumptions_and_scope", "model_formulation", "solution_method", "validation", "results_and_mechanism", "limitations"],
+      "recommended_evidence": ["geometry and event decomposition", "probability curve", "optimal-parameter contour or response surface", "Monte Carlo or numerical cross-check", "limiting-case check", "sensitivity"],
+      "common_failures": ["double counting overlapping hit events", "omitting support or truncation", "reporting a number without the probability expression", "optimizing without checking the feasible domain"],
+      "planning_questions": ["Which random coordinates enter each hit event?", "Are events disjoint?", "Which numerical integration check validates the result?"]
+    },
+    "prediction_control_system": {
+      "question_moves": ["audit the data-generating process", "construct leakage-safe features", "choose a baseline", "fit and validate the model", "optimize a control decision", "evaluate intervention effects"],
+      "required_roles": ["problem_framing", "data_and_assumptions", "model_formulation", "solution_method", "validation", "results_and_mechanism", "limitations"],
+      "recommended_evidence": ["data coverage and missingness", "observed-versus-predicted or residual plot", "calibration and error decomposition", "control comparison", "before-after or counterfactual analysis", "sensitivity"],
+      "common_failures": ["random train-test split on temporal data", "reporting accuracy without uncertainty", "tuning on test data", "narrating a dashboard instead of evaluating a model"],
+      "planning_questions": ["What is the prediction target and time origin?", "Which variables are unavailable at prediction time?", "What decision follows from the prediction?"]
+    },
+    "inverse_measurement_estimation": {
+      "question_moves": ["derive the forward signal model", "identify estimable parameters", "design a robust estimator", "quantify uncertainty", "test model adequacy", "compare single- and multi-path regimes"],
+      "required_roles": ["problem_framing", "assumptions_and_scope", "model_formulation", "solution_method", "validation", "results_and_mechanism", "limitations"],
+      "recommended_evidence": ["measurement geometry", "signal fit and residual", "parameter estimate interval", "synthetic recovery test", "model-selection diagnostic", "sensitivity"],
+      "common_failures": ["treating a fitted frequency as a thickness without calibration", "ignoring refractive-index dispersion", "reporting a point estimate without uncertainty", "using the test data for model selection"],
+      "planning_questions": ["Which parameter is identified by the observed signal?", "What nuisance parameter is confounded with the target?", "Which synthetic case recovers a known truth?"]
+    },
+    "risk_classification_time_series": {
+      "question_moves": ["define longitudinal units and outcome", "handle repeated measurements", "model time-to-threshold or risk", "optimize group boundaries and timing", "validate discrimination and calibration", "test measurement error"],
+      "required_roles": ["problem_framing", "data_and_assumptions", "model_formulation", "solution_method", "validation", "results_and_mechanism", "limitations"],
+      "recommended_evidence": ["cohort flow and missingness", "trajectory or survival curve", "group-boundary and timing plot", "risk trade-off", "out-of-sample calibration", "error sensitivity"],
+      "common_failures": ["splitting repeated samples of one subject across folds", "optimizing grouping on the evaluation set", "using accuracy under class imbalance", "ignoring the clinical cost of late detection"],
+      "planning_questions": ["What is the unit of analysis?", "How is risk defined and weighted?", "How are group boundaries validated out of sample?"]
+    },
+    "network_simulation_path_planning": {
+      "question_moves": ["construct the network and boundary conditions", "simulate time-varying edge states", "define a time-dependent path cost", "solve routing", "test a second event", "evaluate route stability and feasibility"],
+      "required_roles": ["problem_framing", "assumptions_and_scope", "model_formulation", "solution_method", "validation", "results_and_mechanism", "limitations"],
+      "recommended_evidence": ["network schematic", "water-spread time snapshots", "shortest-path tree or route map", "arrival-time comparison", "second-event scenario", "sensitivity to speed and timing"],
+      "common_failures": ["using static shortest paths after edge costs change", "confusing node and edge flows", "not documenting units and timing", "claiming route optimality without arrival-time checks"],
+      "planning_questions": ["Which state changes over time?", "What is the route feasibility criterion?", "How does a second event alter the path decision?"]
+    },
+    "pose_kinematics_prediction": {
+      "question_moves": ["align and clean keypoint sequences", "detect events with a physical criterion", "extract interpretable kinematics", "model performance factors", "validate prediction on held-out athletes", "evaluate an intervention scenario"],
+      "required_roles": ["problem_framing", "data_and_assumptions", "model_formulation", "solution_method", "validation", "results_and_mechanism", "limitations"],
+      "recommended_evidence": ["keypoint quality audit", "event-detection trace", "phase kinematics", "feature importance with uncertainty", "out-of-sample prediction", "counterfactual training scenario"],
+      "common_failures": ["using future frames for event detection", "leaking athlete identity across splits", "reporting correlation as causation", "turning recommendations into unsupported guarantees"],
+      "planning_questions": ["What marks takeoff and landing physically?", "Which features are available before the jump outcome?", "Which validation split matches a new athlete?"]
+    }
+  }
+}

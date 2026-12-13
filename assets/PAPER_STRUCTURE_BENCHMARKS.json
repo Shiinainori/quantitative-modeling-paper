@@ -1,0 +1,335 @@
+{
+  "schema_version": 1,
+  "catalog_version": "0.5.0",
+  "evidence_class": "corpus_observation",
+  "not_a_formatting_rule": true,
+  "source_papers": [
+    "A016",
+    "A053",
+    "B159",
+    "B196",
+    "C038",
+    "C063",
+    "D033"
+  ],
+  "problem_types": {
+    "mechanism_dynamic_geometry": {
+      "schema_version": 1,
+      "generated_at": "2026-12-11T15:11:18Z",
+      "problem_type": "mechanism_dynamic_geometry",
+      "evidence_class": "corpus_observation",
+      "not_a_formatting_rule": true,
+      "evidence_strength": "cross_source",
+      "sources": [
+        {
+          "label": "A053",
+          "path": "work\\competition-corpus-v05\\papers\\2024_A\\A053_slice\\A053_slice.json",
+          "pages_total": 62
+        },
+        {
+          "label": "A016",
+          "path": "work\\competition-corpus-v05\\papers\\2024_A\\A016_slice\\A016_slice.json",
+          "pages_total": 59
+        }
+      ],
+      "summary": {
+        "pages_total": {
+          "n": 2,
+          "min": 59.0,
+          "p25": 59.75,
+          "median": 60.5,
+          "p75": 61.25,
+          "max": 62.0
+        },
+        "body_pages": {
+          "n": 1,
+          "min": 30.0,
+          "p25": 30.0,
+          "median": 30.0,
+          "p75": 30.0,
+          "max": 30.0
+        },
+        "figures_per_10_body_pages": {
+          "n": 2,
+          "min": 6.667,
+          "p25": 7.242,
+          "median": 7.816,
+          "p75": 8.391,
+          "max": 8.966
+        },
+        "tables_per_10_body_pages": {
+          "n": 2,
+          "min": 1.724,
+          "p25": 1.96,
+          "median": 2.196,
+          "p75": 2.431,
+          "max": 2.667
+        }
+      },
+      "common_argument_roles": [
+        "abstract",
+        "assumptions_and_scope",
+        "problem_framing",
+        "results_and_mechanism",
+        "sensitivity",
+        "solution_method",
+        "validation"
+      ],
+      "observed_argument_roles": [
+        "abstract",
+        "assumptions_and_scope",
+        "limitations",
+        "model_formulation",
+        "problem_framing",
+        "references",
+        "results_and_mechanism",
+        "sensitivity",
+        "solution_method",
+        "validation"
+      ],
+      "cautions": [
+        "Page ranges describe sampled award-display papers, not a mandated minimum.",
+        "A long body can still be procedural; compare argument roles and evidence density, not length alone.",
+        "Use at least three papers from the same problem type before treating a pattern as stable.",
+        "A body far below the same-type sampled range is an argument-density warning, not a formatting violation."
+      ]
+    },
+    "decision_under_uncertainty": {
+      "schema_version": 1,
+      "generated_at": "2026-12-11T15:11:19Z",
+      "problem_type": "decision_under_uncertainty",
+      "evidence_class": "corpus_observation",
+      "not_a_formatting_rule": true,
+      "evidence_strength": "cross_source",
+      "sources": [
+        {
+          "label": "B159",
+          "path": "work\\competition-corpus-v05\\papers\\2024_B\\B159_pages\\B159_full.json",
+          "pages_total": 37
+        },
+        {
+          "label": "B196",
+          "path": "work\\competition-corpus-v05\\papers\\2024_B\\B196_full\\B196_slice.json",
+          "pages_total": 28
+        }
+      ],
+      "summary": {
+        "pages_total": {
+          "n": 2,
+          "min": 28.0,
+          "p25": 30.25,
+          "median": 32.5,
+          "p75": 34.75,
+          "max": 37.0
+        },
+        "body_pages": {
+          "n": 2,
+          "min": 21.0,
+          "p25": 21.25,
+          "median": 21.5,
+          "p75": 21.75,
+          "max": 22.0
+        },
+        "figures_per_10_body_pages": {
+          "n": 2,
+          "min": 1.429,
+          "p25": 3.003,
+          "median": 4.578,
+          "p75": 6.152,
+          "max": 7.727
+        },
+        "tables_per_10_body_pages": {
+          "n": 2,
+          "min": 1.818,
+          "p25": 2.435,
+          "median": 3.052,
+          "p75": 3.669,
+          "max": 4.286
+        }
+      },
+      "common_argument_roles": [
+        "abstract",
+        "assumptions_and_scope",
+        "limitations",
+        "model_formulation",
+        "problem_framing",
+        "references",
+        "results_and_mechanism",
+        "sensitivity",
+        "solution_method",
+        "validation"
+      ],
+      "observed_argument_roles": [
+        "abstract",
+        "assumptions_and_scope",
+        "limitations",
+        "model_formulation",
+        "problem_framing",
+        "references",
+        "results_and_mechanism",
+        "sensitivity",
+        "solution_method",
+        "validation"
+      ],
+      "cautions": [
+        "Page ranges describe sampled award-display papers, not a mandated minimum.",
+        "A long body can still be procedural; compare argument roles and evidence density, not length alone.",
+        "Use at least three papers from the same problem type before treating a pattern as stable.",
+        "A body far below the same-type sampled range is an argument-density warning, not a formatting violation."
+      ]
+    },
+    "resource_optimization_uncertainty": {
+      "schema_version": 1,
+      "generated_at": "2026-12-11T15:11:21Z",
+      "problem_type": "resource_optimization_uncertainty",
+      "evidence_class": "corpus_observation",
+      "not_a_formatting_rule": true,
+      "evidence_strength": "cross_source",
+      "sources": [
+        {
+          "label": "C038",
+          "path": "work\\competition-corpus-v05\\papers\\2024_C\\C038_slice\\C038_slice.json",
+          "pages_total": 61
+        },
+        {
+          "label": "C063",
+          "path": "work\\competition-corpus-v05\\papers\\2024_C\\C063_slice\\C063_slice.json",
+          "pages_total": 49
+        }
+      ],
+      "summary": {
+        "pages_total": {
+          "n": 2,
+          "min": 49.0,
+          "p25": 52.0,
+          "median": 55.0,
+          "p75": 58.0,
+          "max": 61.0
+        },
+        "body_pages": {
+          "n": 1,
+          "min": 32.0,
+          "p25": 32.0,
+          "median": 32.0,
+          "p75": 32.0,
+          "max": 32.0
+        },
+        "figures_per_10_body_pages": {
+          "n": 2,
+          "min": 5.0,
+          "p25": 5.043,
+          "median": 5.086,
+          "p75": 5.129,
+          "max": 5.172
+        },
+        "tables_per_10_body_pages": {
+          "n": 2,
+          "min": 0.345,
+          "p25": 0.493,
+          "median": 0.641,
+          "p75": 0.79,
+          "max": 0.938
+        }
+      },
+      "common_argument_roles": [
+        "abstract",
+        "data_and_assumptions",
+        "problem_framing",
+        "results_and_mechanism",
+        "sensitivity",
+        "solution_method"
+      ],
+      "observed_argument_roles": [
+        "abstract",
+        "assumptions_and_scope",
+        "data_and_assumptions",
+        "limitations",
+        "model_formulation",
+        "problem_framing",
+        "references",
+        "results_and_mechanism",
+        "sensitivity",
+        "solution_method"
+      ],
+      "cautions": [
+        "Page ranges describe sampled award-display papers, not a mandated minimum.",
+        "A long body can still be procedural; compare argument roles and evidence density, not length alone.",
+        "Use at least three papers from the same problem type before treating a pattern as stable.",
+        "A body far below the same-type sampled range is an argument-density warning, not a formatting violation."
+      ]
+    },
+    "stochastic_geometry_probability": {
+      "schema_version": 1,
+      "generated_at": "2026-12-11T15:11:27Z",
+      "problem_type": "stochastic_geometry_probability",
+      "evidence_class": "corpus_observation",
+      "not_a_formatting_rule": true,
+      "evidence_strength": "provisional_single_source",
+      "sources": [
+        {
+          "label": "D033",
+          "path": "work\\competition-corpus-v05\\papers\\2024_D\\D033_slice\\D033_slice.json",
+          "pages_total": 55
+        }
+      ],
+      "summary": {
+        "pages_total": {
+          "n": 1,
+          "min": 55.0,
+          "p25": 55.0,
+          "median": 55.0,
+          "p75": 55.0,
+          "max": 55.0
+        },
+        "body_pages": {
+          "n": 1,
+          "min": 20.0,
+          "p25": 20.0,
+          "median": 20.0,
+          "p75": 20.0,
+          "max": 20.0
+        },
+        "figures_per_10_body_pages": {
+          "n": 1,
+          "min": 9.5,
+          "p25": 9.5,
+          "median": 9.5,
+          "p75": 9.5,
+          "max": 9.5
+        },
+        "tables_per_10_body_pages": {
+          "n": 1,
+          "min": 0.0,
+          "p25": 0.0,
+          "median": 0.0,
+          "p75": 0.0,
+          "max": 0.0
+        }
+      },
+      "common_argument_roles": [],
+      "observed_argument_roles": [
+        "abstract",
+        "assumptions_and_scope",
+        "limitations",
+        "model_formulation",
+        "problem_framing",
+        "references",
+        "results_and_mechanism",
+        "solution_method"
+      ],
+      "cautions": [
+        "Page ranges describe sampled award-display papers, not a mandated minimum.",
+        "A long body can still be procedural; compare argument roles and evidence density, not length alone.",
+        "Use at least three papers from the same problem type before treating a pattern as stable.",
+        "A body far below the same-type sampled range is an argument-density warning, not a formatting violation."
+      ]
+    }
+  },
+  "cautions": [
+    "Single-source profiles are provisional.",
+    "Missing page limits are not failures and no universal body length is implied.",
+    "Reference and appendix boundaries are only marked complete when the profiled pages contain enough pages to establish them.",
+    "Same-type page ranges form an advisory maturity band; only the current supplied rule creates a hard limit."
+  ],
+  "generated_at": "2026-12-11T15:11:56.6427204Z"
+}
