@@ -30,9 +30,10 @@ matches the `name` field in `SKILL.md`.
 
 Python 3.10 or later is recommended. The core auditing tools use the Python
 standard library. Figure-style validation and chart generation require
-`matplotlib`, included in `requirements-dev.txt`. PDF compilation additionally
-requires a local LaTeX distribution with Chinese-language support when the
-manuscript is written in Chinese.
+`matplotlib`; PDF profiling and visual page packs require `pypdfium2`. Both are
+included in `requirements-dev.txt`. PDF compilation additionally requires a
+local LaTeX distribution with Chinese-language support when the manuscript is
+written in Chinese.
 
 ## Quick Start
 
