@@ -28,9 +28,11 @@ Place the directory in the skills directory used by the target agent runtime.
 The directory name must remain `quantitative-modeling-paper-v0-5` so that it
 matches the `name` field in `SKILL.md`.
 
-Python 3.10 or later is recommended. The bundled tools use the Python standard
-library. PDF compilation additionally requires a local LaTeX distribution with
-Chinese-language support when the manuscript is written in Chinese.
+Python 3.10 or later is recommended. The core auditing tools use the Python
+standard library. Figure-style validation and chart generation require
+`matplotlib`, included in `requirements-dev.txt`. PDF compilation additionally
+requires a local LaTeX distribution with Chinese-language support when the
+manuscript is written in Chinese.
 
 ## Quick Start
 
@@ -50,6 +52,7 @@ python scripts/skill_manifest.py --root . --check
 Run the test suite:
 
 ```powershell
+python -m pip install -r requirements-dev.txt
 python -m unittest discover -s tests -p "test_*.py"
 ```
 
