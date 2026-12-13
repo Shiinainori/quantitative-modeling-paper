@@ -15,7 +15,7 @@ EXCLUDED_NAMES = {"MANIFEST.sha256"}
 
 def build_manifest(root: Path) -> list[str]:
     root = root.resolve()
-    rows: list[str] = []
+    entries: list[tuple[str, str]] = []
     for path in sorted(root.rglob("*")):
         relative = path.relative_to(root)
         if not path.is_file():
@@ -25,8 +25,9 @@ def build_manifest(root: Path) -> list[str]:
         if path.suffix.lower() in EXCLUDED_SUFFIXES or path.name in EXCLUDED_NAMES:
             continue
         digest = hashlib.sha256(path.read_bytes()).hexdigest()
-        rows.append(f"{digest}  {relative.as_posix()}")
-    return rows
+        entries.append((relative.as_posix(), digest))
+    entries.sort(key=lambda item: item[0])
+    return [f"{digest}  {relative}" for relative, digest in entries]
 
 
 def write_manifest(root: Path, output: Path) -> int:

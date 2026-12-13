@@ -20,13 +20,17 @@ class SkillManifestTests(unittest.TestCase):
             (root / "assets").mkdir()
             (root / "assets" / "b.txt").write_text("b", encoding="utf-8")
             (root / "a.txt").write_text("a", encoding="utf-8")
+            (root / "Z.txt").write_text("z", encoding="utf-8")
             (root / "__pycache__").mkdir()
             (root / "__pycache__" / "ignored.pyc").write_bytes(b"x")
             output = root / "MANIFEST.sha256"
             count = write_manifest(root, output)
             rows = output.read_text(encoding="utf-8").splitlines()
-            self.assertEqual(count, 2)
-            self.assertEqual([row.rsplit("  ", 1)[1] for row in rows], ["a.txt", "assets/b.txt"])
+            self.assertEqual(count, 3)
+            self.assertEqual(
+                [row.rsplit("  ", 1)[1] for row in rows],
+                ["Z.txt", "a.txt", "assets/b.txt"],
+            )
             self.assertEqual(build_manifest(root), rows)
             self.assertNotIn(str(root), output.read_text(encoding="utf-8"))
             self.assertEqual(verify_manifest(root, output), [])
