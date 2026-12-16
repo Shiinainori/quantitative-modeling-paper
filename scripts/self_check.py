@@ -24,6 +24,18 @@ _LEGACY_TOKEN_HEX = (
 )
 LEGACY_TOKENS = tuple(bytes.fromhex(value).decode("ascii") for value in _LEGACY_TOKEN_HEX)
 PLACEHOLDER_RE = re.compile(r"\b(?:TODO|TBD|FIXME)\b")
+VERSION_SUFFIX_RE = re.compile(r"-v\d+(?:[.-]\d+)*$", re.IGNORECASE)
+
+
+def skill_names_compatible(directory_name: str, frontmatter_name: str) -> bool:
+    """Allow a repository checkout label to differ only by a version suffix."""
+    if not directory_name or not frontmatter_name:
+        return False
+    if directory_name == frontmatter_name:
+        return True
+    if not VERSION_SUFFIX_RE.search(directory_name) or not VERSION_SUFFIX_RE.search(frontmatter_name):
+        return False
+    return VERSION_SUFFIX_RE.sub("", directory_name) == VERSION_SUFFIX_RE.sub("", frontmatter_name)
 
 
 def _frontmatter(text: str) -> tuple[dict[str, str], list[str]]:
@@ -116,16 +128,17 @@ def audit(root: Path) -> dict[str, Any]:
     fields, frontmatter_errors = _frontmatter(skill_text)
     errors.extend(frontmatter_errors)
     checks.append({"name": "frontmatter", "passed": not frontmatter_errors, "detail": fields})
-    name_ok = fields.get("name") == root.name
+    frontmatter_name = fields.get("name", "")
+    name_ok = skill_names_compatible(root.name, frontmatter_name)
     checks.append(
         {
-            "name": "skill directory matches frontmatter name",
+            "name": "skill directory matches frontmatter skill family",
             "passed": name_ok,
-            "detail": f"{root.name} / {fields.get('name')}",
+            "detail": f"{root.name} / {frontmatter_name}",
         }
     )
     if not name_ok:
-        errors.append("skill directory name differs from frontmatter name")
+        errors.append("skill directory name differs from frontmatter skill family")
 
     line_count = len(skill_text.splitlines())
     checks.append(

@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-16T15:47:14Z",
+  "generated_at": "2026-12-16T15:50:42Z",
   "skill_root": ".",
   "skill_root_name": "quantitative-modeling-paper-v0-7-1",
   "skill_name": "quantitative-modeling-paper-v0-7-1",
@@ -25,7 +25,7 @@
       }
     },
     {
-      "name": "skill directory matches frontmatter name",
+      "name": "skill directory matches frontmatter skill family",
       "passed": true,
       "detail": "quantitative-modeling-paper-v0-7-1 / quantitative-modeling-paper-v0-7-1"
     },

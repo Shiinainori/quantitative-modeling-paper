@@ -24,6 +24,9 @@
 - Counts forced breaks only inside the manuscript body, so required separators
   for the abstract page, references, and appendix are not misreported as page
   padding.
+- Allows a versioned repository checkout label and the installed skill name to
+  differ only by their version suffix, so the same source tree validates both
+  in its continuity repository and in a correctly named skill directory.
 - Keeps the 0.7.0 modeling, literature, similarity, figure, PDF, and runtime
   identity capabilities unchanged.
 
