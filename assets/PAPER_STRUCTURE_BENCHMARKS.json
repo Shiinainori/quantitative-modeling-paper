@@ -92,7 +92,16 @@
         "A long body can still be procedural; compare argument roles and evidence density, not length alone.",
         "Use at least three papers from the same problem type before treating a pattern as stable.",
         "A body far below the same-type sampled range is an argument-density warning, not a formatting violation."
-      ]
+      ],
+      "competition": "高教社杯全国大学生数学建模竞赛",
+      "learning_scope": [
+        "expression",
+        "reasoning_logic",
+        "problem_formulation",
+        "argument_structure"
+      ],
+      "layout_use": "forbidden",
+      "layout_authority": "current_user_template_or_committee_rules_only"
     },
     "decision_under_uncertainty": {
       "schema_version": 1,
@@ -176,7 +185,16 @@
         "A long body can still be procedural; compare argument roles and evidence density, not length alone.",
         "Use at least three papers from the same problem type before treating a pattern as stable.",
         "A body far below the same-type sampled range is an argument-density warning, not a formatting violation."
-      ]
+      ],
+      "competition": "高教社杯全国大学生数学建模竞赛",
+      "learning_scope": [
+        "expression",
+        "reasoning_logic",
+        "problem_formulation",
+        "argument_structure"
+      ],
+      "layout_use": "forbidden",
+      "layout_authority": "current_user_template_or_committee_rules_only"
     },
     "resource_optimization_uncertainty": {
       "schema_version": 1,
@@ -256,7 +274,16 @@
         "A long body can still be procedural; compare argument roles and evidence density, not length alone.",
         "Use at least three papers from the same problem type before treating a pattern as stable.",
         "A body far below the same-type sampled range is an argument-density warning, not a formatting violation."
-      ]
+      ],
+      "competition": "高教社杯全国大学生数学建模竞赛",
+      "learning_scope": [
+        "expression",
+        "reasoning_logic",
+        "problem_formulation",
+        "argument_structure"
+      ],
+      "layout_use": "forbidden",
+      "layout_authority": "current_user_template_or_committee_rules_only"
     },
     "stochastic_geometry_probability": {
       "schema_version": 1,
@@ -322,14 +349,34 @@
         "A long body can still be procedural; compare argument roles and evidence density, not length alone.",
         "Use at least three papers from the same problem type before treating a pattern as stable.",
         "A body far below the same-type sampled range is an argument-density warning, not a formatting violation."
-      ]
+      ],
+      "competition": "高教社杯全国大学生数学建模竞赛",
+      "learning_scope": [
+        "expression",
+        "reasoning_logic",
+        "problem_formulation",
+        "argument_structure"
+      ],
+      "layout_use": "forbidden",
+      "layout_authority": "current_user_template_or_committee_rules_only"
     }
   },
   "cautions": [
     "Single-source profiles are provisional.",
     "Missing page limits are not failures and no universal body length is implied.",
     "Reference and appendix boundaries are only marked complete when the profiled pages contain enough pages to establish them.",
-    "Same-type page ranges form an advisory maturity band; only the current supplied rule creates a hard limit."
+    "Same-type page ranges form an advisory maturity band; only the current supplied rule creates a hard limit.",
+    "All structure profiles in this asset come from one competition; do not use them as another competition writing or layout norm.",
+    "Layout features are audit metadata only; fonts, margins, TOC, page breaks, and whitespace come only from the user-confirmed current template or organizer rules."
   ],
-  "generated_at": "2026-12-11T15:11:56.6427204Z"
+  "generated_at": "2026-12-11T15:11:56.6427204Z",
+  "competition": "高教社杯全国大学生数学建模竞赛",
+  "learning_scope": [
+    "expression",
+    "reasoning_logic",
+    "problem_formulation",
+    "argument_structure"
+  ],
+  "layout_use": "forbidden",
+  "layout_authority": "current_user_template_or_committee_rules_only"
 }

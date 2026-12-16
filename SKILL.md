@@ -1,10 +1,13 @@
 ---
-name: quantitative-modeling-paper-v0-5
-description: Build, write, and audit an end-to-end quantitative modeling paper with source-ranked competition rules, portable self-checks, neutral configurable HTTP identity, a generic problem-type catalog, corpus-derived structure benchmarks, argument-role page auditing, semantic figure evidence checks, dynamic problem formulation, multi-paper rhetorical calibration, assumption rationale, abstract thesis development, evidence traceability, mechanism interpretation, sensitivity analysis, existence-and-claim verified literature, responsible benchmark learning, and PDF compliance checks. Use whenever the user asks for 数学建模、统计建模、数据分析竞赛、课程设计、科研复现、竞赛论文、建模报告、结果图表、论文质量改进、优秀论文学习、官方论文爬取分析、LaTeX 论文 or wants to continue, repair, or rewrite an existing modeling-paper workspace, even if they do not name this skill explicitly.
+name: quantitative-modeling-paper-v0-7-1
+description: Build, write, and audit an end-to-end quantitative modeling paper with source-ranked competition rules, portable self-checks, neutral configurable HTTP identity, a generic problem-type catalog, corpus-derived structure benchmarks, argument-role page auditing, whole-paper evidence emphasis, semantic figure evidence checks, dynamic problem formulation, multi-paper rhetorical calibration, assumption rationale, abstract thesis development, evidence traceability, mechanism interpretation, sensitivity analysis, existence-and-claim verified literature, responsible benchmark learning, local-only similarity screening with an explicit user threshold, and PDF compliance checks. Use whenever the user asks for 数学建模、统计建模、数据分析竞赛、课程设计、科研复现、竞赛论文、建模报告、结果图表、论文质量改进、优秀论文学习、官方论文爬取分析、LaTeX 论文 or wants to continue, repair, or rewrite an existing modeling-paper workspace, even if they do not name this skill explicitly.
 metadata:
+  version: "0.7.1"
+  channel: "iteration"
   author: "椎名祈り"
-  version: "0.5.1"
-  writing_focus: "portable and independent runtime configuration, problem-type structure planning, source-bound rules, mature body architecture, semantic visual evidence, scientific assumptions, and verified literature"
+  source: "GitHub"
+  signature: "椎名祈り · 版本迭代"
+  writing_focus: "user-confirmed format authority before drafting, template-governed layout without page padding, continuous academic prose, competition-isolated corpus learning, portable runtime configuration, cap-aware content maturity, technical-route visuals, verified literature, and bounded local-only similarity auditing"
 ---
 
 # Quantitative Modeling Paper
@@ -22,8 +25,30 @@ continue from the first incomplete stage instead of restarting completed work.
   could not be checked. Missing checks are not passes.
 - Reuse existing artifacts and user edits. Do not regenerate unrelated code,
   figures, chapters, or references.
-- Match the user's competition template and language. If no template is supplied,
-  use a plain portable layout and record that choice.
+- Match the user's current competition template and language. Before writing or
+  compiling a paper, require a user-confirmed `analysis/FORMAT_AUTHORITY.json`.
+  If the user has not answered the layout questions or supplied the template or
+  organizer rules, analysis, modeling, computation, evidence figures, literature
+  verification, and competition-isolated corpus learning may continue, but
+  manuscript drafting, final layout, and PDF compilation must not.
+- Learn rhetorical moves and prose logic from benchmark papers, not their page
+  furniture. A table of contents, cover, section page breaks, heading numbering,
+  margins, fonts, and float placement are template decisions. Do not copy them
+  merely because benchmark papers contain them.
+- Do not add a table of contents unless the current competition rules, user
+  instructions, or supplied template explicitly require one. Many modeling
+  competition papers, including typical 高教社杯 submissions, omit it. If it is
+  explicitly prohibited, omit it; if the rule is silent, omit it.
+- Within the user-confirmed layout, let body sections flow continuously unless
+  the template requires otherwise. Do not use `\clearpage`,
+  `\newpage`, `\pagebreak`, enlarged paragraph spacing, oversized figures, or
+  blank space to stretch a short manuscript to a page target. Manual page breaks
+  are reserved for an explicit template requirement and the boundary before
+  references or appendices.
+- A requested body length such as 30 pages is a content-depth target, not a
+  layout-padding target. If a continuous manuscript is short, add substantive
+  derivation, comparison, validation, mechanism, uncertainty, or generalization;
+  never manufacture pages with page breaks or whitespace.
 - Treat the user's current rules, template, and problem package as the authority.
   Parse them before writing; do not turn a previous competition's section order,
   page limit, anonymity rule, or palette into a universal rule.
@@ -35,15 +60,23 @@ continue from the first incomplete stage instead of restarting completed work.
   a multi-question body far below the same-type sampled range is a writing-depth
   warning, not a formatting violation. Only the supplied current rule can impose
   a numeric cap.
-- Use the neutral default HTTP identity defined by the bundled tools, and use the
-  same identity for `robots.txt` checks and page requests. Override crawling and
-  literature clients with `QUANTITATIVE_MODELING_PAPER_USER_AGENT` when a user or
+- When a complex multi-question paper has a supplied 30-page body cap, audit a
+  maturity band near 27--30 pages rather than treating 19--21 pages as complete.
+  The 90%-of-cap lower edge is a review heuristic, not a universal minimum; it
+  exists to trigger a substantive check for missing derivation, comparison,
+  validation, mechanism, and generalization.
+- Use the neutral default HTTP identity already defined by the bundled tools,
+  and use the same identity for `robots.txt` checks and page requests. Override
+  both crawling and literature clients with the
+  `QUANTITATIVE_MODELING_PAPER_USER_AGENT` environment variable when a user or
   provider requires a different identifiable identity.
 - Persist no absolute host path, home-directory name, or username in portable
   reports. A self-check report identifies its tree by `.` and the skill directory
   name, not by the machine it ran on.
-- Treat encoded legacy-vendor terms in audit tools as detection rules, not
-  runtime dependencies. Preserve their coverage when refactoring.
+- Treat encoded legacy-vendor terms in the self-check and paper-quality tools as
+  internal audit needles, not runtime dependencies. Preserve their detection
+  coverage when refactoring; do not remove a check merely to make a text scan
+  look clean.
 - Resolve every referenced script and template path before using it. Detect
   `python`, `python3`, or `py`; detect `xelatex`, `bibtex`, and `bibtexu`; degrade
   explicitly when a required tool is absent.
@@ -56,6 +89,10 @@ continue from the first incomplete stage instead of restarting completed work.
 - Learn from public benchmark papers only through lawful, rate-limited access and
   abstract rhetorical moves. Never put full papers or page images into the chat
   context, and never copy distinctive prose, examples, or visual arrangements.
+- Treat local similarity screening as a transparent diagnostic. It must run only
+  on local files and must never call or upload to an external plagiarism service.
+  The threshold is mandatory, user-supplied, and stored in the report; never
+  choose a default or change it after seeing the result.
 - Do not infer a universal template from one outstanding paper. A learned move
   becomes reusable only after comparison across at least three works from the
   same problem or at least two distinct problem types. Label a single-source
@@ -69,6 +106,33 @@ continue from the first incomplete stage instead of restarting completed work.
   "Problem 1, Problem 2" paragraphs are allowed when each paragraph explains a
   new mechanism, comparison, consequence, and boundary rather than only listing
   steps and outputs.
+- When the supplied rules and template permit emphasis, use a restrained
+  whole-paper evidence hierarchy. In the abstract, bold 1--3 decisive result
+  values or a key formula per question. In the body, place short bold anchors
+  at every substantive argument role that carries a decisive claim: the
+  consequence of a key assumption, a core equation term, constraint, or
+  information boundary, a decisive result or comparison, a validation or
+  failure condition, and a generalization or conclusion boundary. Cover the
+  roles that actually occur in the paper, not every paragraph and not every
+  number. Bold the shortest semantic unit that preserves meaning; never bold
+  full sentences, paragraphs, headings, method labels, or all metrics. If
+  emphasis is explicitly prohibited, follow the prohibition and record the
+  rule as `not_applicable` rather than silently ignoring it.
+- Keep the abstract typographically readable. Normal body-sized or slightly
+  smaller type is preferred; never compress it to 5-hao merely to force a long
+  abstract onto one page. Compress reasoning, not legibility.
+- For multi-question modeling papers, strongly recommend one overall
+  technical-route figure that connects data/assumptions, model construction,
+  solution, settlement/evaluation, and validation. It should show dependency and
+  feedback, not decorate the page.
+- Scan paragraph openings for repeated formulaic contrasts such as
+  "不是……而是……", "并非……而是……", and equivalent fillers. Scientific contrast is
+  allowed, but repeated rhetorical skeletons make the paper read like generated
+  solution commentary. State the mechanism, criterion, or result directly.
+- Include model generalization when the paper claims a reusable modeling
+  structure. State which state equations, information sets, settlement rules, and
+  counterfactual designs transfer, and which new constraints or unidentifiable
+  parameters must be rebuilt for another problem.
 
 ## Stage Routing
 
@@ -76,20 +140,25 @@ Read only the reference needed for the current stage.
 
 | Stage | Trigger | Required reference | Exit evidence |
 |---|---|---|---|
-| 0. Intake and rules | New or resumed project | `references/artifact-contract.md`, `references/structure-selector.md`, `assets/PROBLEM_TYPE_CATALOG.json` | `PROJECT_STATE.json`, `inputs/SOURCES.json`, source-ranked `analysis/COMPETITION_REQUIREMENTS.json`, `analysis/PROBLEM_TYPE.json`, generated `PAPER_STRUCTURE_PLAN.md` |
+| 0. Intake and rules | New or resumed project | `references/artifact-contract.md`, `references/structure-selector.md`, `assets/PROBLEM_TYPE_CATALOG.json` | `PROJECT_STATE.json`, `inputs/SOURCES.json`, source-ranked `analysis/COMPETITION_REQUIREMENTS.json`, `analysis/FORMAT_AUTHORITY.json` (blocked or confirmed), `analysis/PROBLEM_TYPE.json`, generated `PAPER_STRUCTURE_PLAN.md` |
 | 1. Problem formulation | Problem statement is available | `references/analysis.md`, `references/problem-formulation.md` | `PROBLEM_FORMULATION.md`, `analysis/PROBLEM_ANALYSIS.md`, facts and capability inputs |
 | 2. Modeling | Analysis passes | `references/modeling.md` | `model/MODELING_REPORT.md`, `model/MODEL_CONTRACT.json` |
 | 3. Implementation | Model contract passes | `references/coding.md` | reproducible code, `RESULTS.json`, `RESULTS.md`, capability audit |
 | 4. Figures | Results exist | `references/figures.md` | figure files, semantic schema-2 `FIGURES.json`, `FIGURE_REPORT.md` |
-| 5. Writing | Results and figures exist | `references/writing.md` | `paper/main.tex`, section sources |
+| 5. Writing | Results and figures exist, and the user has confirmed `FORMAT_AUTHORITY.json` | `references/writing.md` | `paper/main.tex`, section sources |
 | Literature | Any citation is needed | `references/literature.md` | verified ledger, `references/CITATION_CLAIMS.jsonl`, and `references/LITERATURE_AUDIT.json` |
-| 6. Compilation | Source is complete | `references/compilation.md` | `paper/main.pdf`, `paper/COMPILE_REPORT.md` |
-| Final review | Before reporting completion | `references/review-gates.md` | fresh workflow, structure audit, figure audit, literature audit, and self-check receipts |
+| 6. Compilation | Source is complete, and the user has confirmed `FORMAT_AUTHORITY.json` | `references/compilation.md` | `paper/main.pdf`, `paper/COMPILE_REPORT.md` |
+| 7. Similarity screening | Final PDF and local corpus exist | `references/plagiarism-screening.md` | explicit user threshold and `references/SIMILARITY_AUDIT.json` |
+| Final review | Before reporting completion | `references/review-gates.md` | fresh workflow, structure audit, figure audit, literature audit, similarity audit, and self-check receipts |
 | Benchmark learning | User requests learning from public reports/papers | `references/source-learning.md`, `references/benchmark-task-mapping.md` | source registry, request log, `CORPUS_NOTES.md`, `BENCHMARK_TASK_MAP.md`, copyright/context limits |
 | Visual-assisted corpus reading | OCR misses charts, tables, formulas, or diagrams | `references/visual-assisted-reading.md` | bounded local page pack and structured visual notes |
 
 If a legacy or user workspace uses different paths, map it explicitly in
 `PROJECT_STATE.json`; do not silently mix two layouts.
+
+At intake, ask the user for the current template or organizer rules before any
+writing. If the user does not answer or supply them, keep
+`analysis/FORMAT_AUTHORITY.json` blocked and continue only the evidence stages.
 
 ## Standard Workspace
 
@@ -120,7 +189,7 @@ the detected Python interpreter and absolute paths.
 python <skill-root>/scripts/init_project.py --root <workspace> --title "<title>"
 python <skill-root>/scripts/requirements_parser.py --source <official-rules> --source-class official_current --out <workspace>/analysis/COMPETITION_REQUIREMENTS.json
 python <skill-root>/scripts/paper_structure.py plan --problem-type <generic-type> --question-count <n> --requirements <workspace>/analysis/COMPETITION_REQUIREMENTS.json --out <workspace>/PAPER_STRUCTURE_PLAN.md
-python <skill-root>/scripts/corpus_curator.py --index-url <public-index> --out <workspace>/references/benchmark-corpus --year <year> --problem A --max-papers 3 --visual-pages 0
+python <skill-root>/scripts/corpus_curator.py --index-url <public-index> --out <workspace>/references/benchmark-corpus --competition "<competition>" --year <year> --problem A --max-papers 3 --visual-pages 0
 python <skill-root>/scripts/problem_formulation_check.py --input <workspace>/PROBLEM_FORMULATION.md --report <workspace>/audit/PROBLEM_FORMULATION_AUDIT.md --strict
 python <skill-root>/scripts/workflow_check.py --root <workspace> --stage analysis
 python <skill-root>/scripts/literature_gate.py search "<query>" --ledger <workspace>/references/literature.jsonl
@@ -129,13 +198,17 @@ python <skill-root>/scripts/literature_gate.py audit --ledger <workspace>/refere
 python <skill-root>/scripts/figure_style.py audit --root <workspace> --strict
 python <skill-root>/scripts/paper_structure.py audit --input <workspace>/paper/main.pdf --problem-type <generic-type> --requirements <workspace>/analysis/COMPETITION_REQUIREMENTS.json --benchmark <skill-root>/assets/PAPER_STRUCTURE_BENCHMARKS.json --out <workspace>/audit/PAPER_STRUCTURE_AUDIT.json --report <workspace>/audit/PAPER_STRUCTURE_AUDIT.md --strict
 python <skill-root>/scripts/paper_quality_audit.py --candidate <workspace>/paper/main.tex --reference <benchmark-paper> --report <workspace>/audit/PAPER_QUALITY_AUDIT.md --strict
+python <skill-root>/scripts/plagiarism_check.py --candidate <workspace>/paper/main.pdf --references <local-reference-corpus> --threshold-percent <user-specified-value> --report <workspace>/references/SIMILARITY_AUDIT.json
+python <skill-root>/scripts/skill_manifest.py --root <skill-root>
 python <skill-root>/scripts/self_check.py --root <skill-root>
 ```
 
-For `corpus_curator.py`, use at least the default two-second delay. Increase it
-when the site asks for slower access. Cache only public pages, keep the request
-log, and stop on login/CAPTCHA/paywall/license ambiguity. Visual page files are
-for local OCR only; do not call image viewing in the writing conversation.
+For `corpus_curator.py`, pass the competition name explicitly and keep each
+competition in its own corpus directory. Use at least the default two-second
+delay. Increase it when the site asks for slower access. Cache only public
+pages, keep the request log, and stop on login/CAPTCHA/paywall/license
+ambiguity. Visual page files are for local OCR only; do not call image viewing
+in the writing conversation.
 
 Do not skip a tool because its path is inconvenient. Locate it from the skill
 root. If a bundled tool is genuinely missing or corrupt, report that as a skill
@@ -161,6 +234,24 @@ Every format rule must point to a line/page in a user-supplied rule or template,
 or be marked unresolved. A generic convention is not evidence of an official
 rule. If the PDF format, anonymity, page limit, font, color, or figure rule is not
 found, report it as unresolved instead of declaring compliance.
+
+## Format Authority Gate
+
+`analysis/FORMAT_AUTHORITY.json` starts as `blocked`. It may become `confirmed`
+only after the user either answers the concrete format questions recorded in
+`unresolved_fields`, or supplies the current template and/or official organizer
+rules that resolve them. `confirmed_by` must be `user`; `assistant`, `model`, or
+`system` never counts. A status flag without a non-empty user answer or a
+non-empty template/rule file is invalid.
+
+While blocked, continue problem analysis, modeling, implementation, evidence
+computation, literature verification, and competition-isolated corpus learning.
+Do not draft the paper, finalize figure/table layout, compile a submission PDF,
+or claim layout compliance. Ask the user only for the unresolved fields that
+matter to the current paper: page size and margins, font and heading hierarchy,
+table of contents, page breaks and page limit, anonymity, submission format,
+emphasis policy, and figure/table placement. Never infer these from benchmark
+papers.
 
 ## Problem Formulation Rule
 
@@ -221,11 +312,28 @@ must pass:
 literature_gate.py audit --online required --strict --claims <workspace>/references/CITATION_CLAIMS.jsonl
 ```
 
+If the manuscript contains no citation keys and makes no external publication
+claim, record literature verification as `not_applicable` with
+`workflow_check.py --allow-no-literature`; never label the empty audit as passed.
+The override does not waive BibTeX or strict verification once any `\cite`
+command appears.
+
 If the network or a database is unavailable, the literature gate must remain
 unresolved and the final academic paper is not ready for submission. Do not
 replace an unresolved source with a plausible-looking citation.
 Strict mode also fails when a cited key has no claim row or when a claim's text
 cannot be located in the manuscript sources.
+
+## Similarity Rule
+
+Read `references/plagiarism-screening.md` before submission. The user must
+supply the similarity threshold explicitly; there is no default. Run the local
+corpus gate against the final PDF, store the report at
+`references/SIMILARITY_AUDIT.json`, and apply the threshold to both corpus-wide
+and single-source overlap. Internal repetition is reported separately as a
+warning. This stage is strictly local: never call, upload to, or query external
+plagiarism software. If the corpus, PDF text layer, or threshold is missing, the
+gate is unavailable and the paper is not ready for a complete submission report.
 
 ## Paper Rhetoric Rule
 
@@ -237,6 +345,25 @@ decisive number, state the comparison, mechanism, consequence, and boundary.
 
 Do not use length as a proxy for depth. If a section only narrates what was run,
 replace the step narration with a modeling decision and its scientific reason.
+Write in the voice of a researcher explaining a decision and its evidence, not
+an assistant describing its own workflow.
+
+## Appendix Rhetoric Rule
+
+Read the appendix guidance in `references/paper-rhetoric.md` and
+`references/writing.md`. An academic code appendix is a reproducibility record,
+not an audit trail or instruction manual for future authors. State the computing
+environment and dependencies briefly, organize material by paper question or
+mathematical function, and include only data, code, outputs, or supplemental
+results that help a reader reproduce or check the work.
+
+Do not register `audit/`, compile reports, similarity reports, workflow-check
+receipts, internal quality gates, or AI-process logs in the paper unless the
+current competition explicitly requires them. Do not add sentences such as
+`if later work needs ...`, `do not cite from memory`, or `use the result file as
+evidence`; those are author instructions, not research content. Replace them
+with what the data or code actually does, what output it produces, and what
+limitation remains.
 
 ## Visual Evidence Rule
 
@@ -252,24 +379,42 @@ argumentative job. Plot-style PASS alone is not visual-evidence PASS.
 
 Before saying the work is complete:
 
+0. Confirm `analysis/FORMAT_AUTHORITY.json` is `confirmed` by the user with real
+   evidence. A blocked authority permits analysis, modeling, and computation,
+   but not a manuscript or submission PDF.
 1. Run the applicable `workflow_check.py` stage checks.
 2. Confirm `COMPETITION_REQUIREMENTS.json` distinguishes confirmed rules from
    unresolved rules and that `PAPER_STRUCTURE_PLAN.md` follows the supplied
    template where one exists.
 3. Run `problem_formulation_check.py` and manually inspect the question ladder.
-4. Run `paper_structure.py audit` immediately after the first PDF draft, then
+4. Confirm the table of contents and manual page breaks follow the supplied
+   rules. Run the writing-stage workflow check and revise any unnecessary TOC or
+   body page padding before the first full layout review.
+5. Run `paper_structure.py audit` immediately after the first PDF draft, then
    revise structure and run it again after final compilation.
-5. Run `paper_quality_audit.py` after drafting and after final compilation.
-6. A score below 68, missing result interpretation, weak assumptions, a
+6. Run `paper_quality_audit.py` after drafting and after final compilation.
+7. A score below 68, missing result interpretation, weak assumptions, a
    question-by-question abstract without cross-question synthesis, or internal
    workflow language triggers revision; structural completeness is not writing
    quality.
-7. Run the strict online literature gate when the paper contains references.
-8. Confirm every supplied page, format, anonymity, and palette rule is linked to
+   The same revision trigger applies to author-directed process instructions and
+   internal audit/build file registries in the appendix.
+8. Run the strict online literature gate when the paper contains references.
+9. Run `plagiarism_check.py` on the final PDF with the user's explicit threshold
+   and a local reference corpus; confirm both external metrics are within that
+   threshold and the report hash matches the final PDF.
+10. Confirm every supplied page, format, anonymity, and palette rule is linked to
    its source class; never report a corpus observation as an official rule.
-9. Confirm the PDF or document is newer than its active sources.
-10. Report the actual output paths, checks that passed, checks unavailable, and
+11. Confirm the PDF or document is newer than its active sources.
+12. Report the actual output paths, checks that passed, checks unavailable, and
    unresolved limitations.
+13. Confirm a readable abstract, an overall technical route for multi-question
+   work where appropriate, a model-generalization boundary, and no repeated
+   contrast-template openings.
+14. Confirm the appendix reads as a clean reproducibility record: it states the
+   environment and dependencies, groups code by question or function, and
+   contains no audit files, build reports, workflow instructions, or
+   future-author directives.
 
 Read `references/review-gates.md` before the final status report.
 
@@ -278,8 +423,11 @@ or user template is authoritative; the bundled palette is a print-safe fallback,
 not a claim that every competition mandates the same colors.
 
 If any benchmark corpus was used, read `references/source-learning.md`, verify the
-request policy and source registry, and state which learned moves were abstracted.
-Do not claim to have inspected a paper that was not locally cached or OCR'd.
+request policy, competition classification, and source registry, and state which
+learned moves were abstracted. Keep competitions isolated; never merge their
+writing observations into one style rule set, and never use a paper corpus as a
+layout authority. Do not claim to have inspected a paper that was not locally
+cached or OCR'd.
 
 For argument and prose quality, read `references/paper-rhetoric.md`,
 `references/writing-playbook.md`, and `references/writing-rubric.md`. Complete

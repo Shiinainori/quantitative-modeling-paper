@@ -148,6 +148,75 @@ class PaperStructureTests(unittest.TestCase):
         self.assertTrue(any("page limit exceeded" in item for item in audit["critical"]))
         self.assertEqual(audit["rule_checks"][0]["source_class"], "official_current")
 
+    def test_supplied_cap_avoids_impossible_benchmark_maturity_floor(self) -> None:
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            requirements = root / "requirements.json"
+            requirements.write_text(
+                json.dumps(
+                    {
+                        "schema_version": 2,
+                        "requirements": [
+                            {
+                                "field": "page_limit_value",
+                                "evidence": ["30"],
+                                "scope": "body",
+                                "source_class": "official_current",
+                                "source": "rules.md",
+                            }
+                        ],
+                    }
+                ),
+                encoding="utf-8",
+            )
+            benchmark = root / "benchmark.json"
+            benchmark.write_text(
+                json.dumps(
+                    {
+                        "problem_types": {
+                            "resource_optimization_uncertainty": {
+                                "competition": "高教社杯全国大学生数学建模竞赛",
+                                "problem_type": "resource_optimization_uncertainty",
+                                "learning_scope": ["expression", "reasoning_logic"],
+                                "layout_use": "forbidden",
+                                "summary": {
+                                    "body_pages": {"p25": 32},
+                                    "figures_per_10_body_pages": {"p25": 5},
+                                },
+                            }
+                        }
+                    }
+                ),
+                encoding="utf-8",
+            )
+            profile = {
+                "segments": {"abstract_page": 1, "body_pages": 27, "pre_appendix_pages": 27},
+                "role_pages": {
+                    "problem_framing": [2],
+                    "assumptions_and_scope": [3],
+                    "model_formulation": [4],
+                    "solution_method": [5],
+                    "validation": [6],
+                    "results_and_mechanism": [7],
+                    "limitations": [8],
+                },
+                "figures": {"count": 4, "per_10_body_pages": 6.0},
+                "tables": {"count": 2, "per_10_body_pages": 1.0},
+                "question_coverage": {"1": 2, "2": 2, "3": 2, "4": 2},
+            }
+            audit = audit_profile(
+                profile,
+                "resource_optimization_uncertainty",
+                benchmark_path=benchmark,
+                requirements_path=requirements,
+            )
+        self.assertEqual(audit["benchmark"]["maturity_floor"], 27)
+        self.assertEqual(audit["benchmark"]["maturity_floor_source"], "supplied_cap_90_percent")
+        self.assertEqual(audit["benchmark"]["competition"], "高教社杯全国大学生数学建模竞赛")
+        self.assertEqual(audit["benchmark"]["layout_use"], "forbidden")
+        self.assertIn("expression", audit["benchmark"]["learning_scope"])
+        self.assertFalse(any("shorter than the applicable maturity floor" in item for item in audit["warnings"]))
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -564,6 +564,7 @@ def audit_profile(
         warnings.append("no table captions were detected; exact values or parameter states may be under-documented")
 
     requirements = load_json(requirements_path, {}) if requirements_path else {}
+    supplied_body_cap: int | None = None
     if isinstance(requirements, dict):
         limit_records = [
             item for item in requirements.get("requirements", [])
@@ -583,6 +584,7 @@ def audit_profile(
             observed = None
             if scope == "body":
                 observed = profile.get("segments", {}).get("pre_appendix_pages")
+                supplied_body_cap = limit if supplied_body_cap is None else min(supplied_body_cap, limit)
             rule_checks.append(
                 {
                     "rule": "page_limit",
@@ -603,24 +605,49 @@ def audit_profile(
                 critical.append(f"supplied page limit exceeded: {observed} > {limit} pages in scope {scope}")
 
     benchmark = load_json(benchmark_path, {}) if benchmark_path else None
+    benchmark_competition = benchmark.get("competition") if isinstance(benchmark, dict) else None
     if isinstance(benchmark, dict) and isinstance(benchmark.get("problem_types"), dict):
         benchmark = benchmark["problem_types"].get(problem_type or "", None)
+        if isinstance(benchmark, dict) and not benchmark.get("competition") and benchmark_competition:
+            benchmark = {**benchmark, "competition": benchmark_competition}
     benchmark_result = None
     if isinstance(benchmark, dict):
         body_pages = profile.get("segments", {}).get("body_pages")
         summary = benchmark.get("summary", {})
         body_summary = summary.get("body_pages") or {}
         figure_summary = summary.get("figures_per_10_body_pages") or {}
+        reference_p25 = body_summary.get("p25")
+        cap_maturity_floor = round(0.9 * supplied_body_cap, 3) if supplied_body_cap else None
+        if reference_p25 is None:
+            maturity_floor = cap_maturity_floor
+            maturity_source = "supplied_cap_90_percent" if cap_maturity_floor is not None else None
+        elif cap_maturity_floor is None:
+            maturity_floor = reference_p25
+            maturity_source = "same_type_p25"
+        elif cap_maturity_floor < reference_p25:
+            maturity_floor = cap_maturity_floor
+            maturity_source = "supplied_cap_90_percent"
+        else:
+            maturity_floor = reference_p25
+            maturity_source = "same_type_p25"
         benchmark_result = {
+            "competition": benchmark.get("competition"),
             "problem_type": benchmark.get("problem_type"),
             "body_pages": body_pages,
             "body_pages_reference": body_summary,
+            "supplied_body_cap": supplied_body_cap,
+            "maturity_floor": maturity_floor,
+            "maturity_floor_source": maturity_source,
             "figures_per_10_body_pages": profile.get("figures", {}).get("per_10_body_pages"),
             "figure_density_reference": figure_summary,
+            "layout_use": benchmark.get("layout_use", "forbidden"),
+            "learning_scope": benchmark.get("learning_scope", []),
         }
-        if body_pages and body_summary.get("p25") is not None and body_pages < body_summary["p25"]:
+        if body_pages and maturity_floor is not None and body_pages < maturity_floor:
             warnings.append(
-                "body evidence segment is shorter than the sampled lower-quartile range; inspect argument density before submission"
+                "body evidence segment is shorter than the applicable maturity floor "
+                f"({body_pages} < {maturity_floor:g}, source={maturity_source}); "
+                "inspect argument density before submission"
             )
         density = profile.get("figures", {}).get("per_10_body_pages")
         if density is not None and figure_summary.get("p25") is not None and density < figure_summary["p25"]:
@@ -646,7 +673,10 @@ def audit_profile(
         "benchmark": benchmark_result,
         "recommendations": recommendations,
         "rule_checks": rule_checks,
-        "rule_boundary": "Only the supplied competition rules are binding; benchmark page and figure ranges are observations.",
+        "rule_boundary": (
+            "Only the supplied competition rules and user-confirmed format authority are binding; "
+            "benchmark profiles are competition-isolated audit metadata, and layout use is forbidden."
+        ),
     }
 
 

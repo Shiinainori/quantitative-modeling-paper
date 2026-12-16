@@ -1,7 +1,43 @@
 {
   "schema_version": 1,
-  "provenance": "Official 2024 CUMCM display-paper pages; derived metadata and structure profiles only, no manuscript text or images.",
+  "provenance": "Competition-isolated derived metadata and structure profiles only; no manuscript text or images. Each paper record carries a competition label and a learning boundary. Layout use is forbidden.",
   "papers": [
+    {
+      "source_type": "user_supplied_public_competition_paper",
+      "competition": "2026年第六届长三角高校数学建模竞赛",
+      "year": "2026",
+      "problem": "B",
+      "problem_title": "自助量贩餐厅菜量需求预测与运营优化设计",
+      "paper_id": "YRDMCM260704",
+      "title": "自助餐厅运营优化——基于数据驱动的需求预测与备菜策略",
+      "url": "https://new.saikr.com/vse/YRDMCM26?ces=public",
+      "total_pages": 51,
+      "body_pages_observed": 41,
+      "reference_pages_observed": [
+        42,
+        43
+      ],
+      "appendix_pages_observed": [
+        44,
+        46
+      ],
+      "figure_captions_observed": 18,
+      "table_captions_observed": 12,
+      "problem_type": "demand_forecasting_operations_optimization",
+      "profiled": true,
+      "profile_path": null,
+      "body_page_complete": true,
+      "copyright_notice": "User-supplied paper; retain derived observations only and do not copy its text, data, figures, or visual arrangement.",
+      "analysis_only": true,
+      "learning_scope": [
+        "expression",
+        "reasoning_logic",
+        "problem_formulation",
+        "argument_structure"
+      ],
+      "layout_use": "forbidden",
+      "layout_authority": "current_user_template_or_committee_rules_only"
+    },
     {
       "year": "2024",
       "problem": "A",
@@ -15,7 +51,16 @@
       "figure_captions_observed": null,
       "table_captions_observed": null,
       "copyright_notice": "未经全国大学生数学建模竞赛组委会书面许可，请勿转载。2024高教社杯全国大学生数学建模竞赛A题论文展示（A242）。",
-      "analysis_only": true
+      "analysis_only": true,
+      "competition": "高教社杯全国大学生数学建模竞赛",
+      "learning_scope": [
+        "expression",
+        "reasoning_logic",
+        "problem_formulation",
+        "argument_structure"
+      ],
+      "layout_use": "forbidden",
+      "layout_authority": "current_user_template_or_committee_rules_only"
     },
     {
       "year": "2024",
@@ -30,7 +75,16 @@
       "figure_captions_observed": null,
       "table_captions_observed": null,
       "copyright_notice": "未经全国大学生数学建模竞赛组委会书面许可，请勿转载。2024高教社杯全国大学生数学建模竞赛A题论文展示（A178）。",
-      "analysis_only": true
+      "analysis_only": true,
+      "competition": "高教社杯全国大学生数学建模竞赛",
+      "learning_scope": [
+        "expression",
+        "reasoning_logic",
+        "problem_formulation",
+        "argument_structure"
+      ],
+      "layout_use": "forbidden",
+      "layout_authority": "current_user_template_or_committee_rules_only"
     },
     {
       "year": "2024",
@@ -45,7 +99,16 @@
       "figure_captions_observed": null,
       "table_captions_observed": null,
       "copyright_notice": "未经全国大学生数学建模竞赛组委会书面许可，请勿转载。2024高教社杯全国大学生数学建模竞赛A题论文展示（A163）。",
-      "analysis_only": true
+      "analysis_only": true,
+      "competition": "高教社杯全国大学生数学建模竞赛",
+      "learning_scope": [
+        "expression",
+        "reasoning_logic",
+        "problem_formulation",
+        "argument_structure"
+      ],
+      "layout_use": "forbidden",
+      "layout_authority": "current_user_template_or_committee_rules_only"
     },
     {
       "year": "2024",
@@ -61,7 +124,16 @@
       "table_captions_observed": 5,
       "copyright_notice": "未经全国大学生数学建模竞赛组委会书面许可，请勿转载。2024高教社杯全国大学生数学建模竞赛A题论文展示（A053）。",
       "analysis_only": true,
-      "body_page_complete": false
+      "body_page_complete": false,
+      "competition": "高教社杯全国大学生数学建模竞赛",
+      "learning_scope": [
+        "expression",
+        "reasoning_logic",
+        "problem_formulation",
+        "argument_structure"
+      ],
+      "layout_use": "forbidden",
+      "layout_authority": "current_user_template_or_committee_rules_only"
     },
     {
       "year": "2024",
@@ -77,7 +149,16 @@
       "table_captions_observed": 7,
       "copyright_notice": "未经全国大学生数学建模竞赛组委会书面许可，请勿转载。2024高教社杯全国大学生数学建模竞赛A题论文展示（A016）。",
       "analysis_only": true,
-      "body_page_complete": true
+      "body_page_complete": true,
+      "competition": "高教社杯全国大学生数学建模竞赛",
+      "learning_scope": [
+        "expression",
+        "reasoning_logic",
+        "problem_formulation",
+        "argument_structure"
+      ],
+      "layout_use": "forbidden",
+      "layout_authority": "current_user_template_or_committee_rules_only"
     },
     {
       "year": "2024",
@@ -93,7 +174,16 @@
       "table_captions_observed": 4,
       "copyright_notice": "未经全国大学生数学建模竞赛组委会书面许可，请勿转载。2024高教社杯全国大学生数学建模竞赛B题论文展示（B196）。",
       "analysis_only": true,
-      "body_page_complete": true
+      "body_page_complete": true,
+      "competition": "高教社杯全国大学生数学建模竞赛",
+      "learning_scope": [
+        "expression",
+        "reasoning_logic",
+        "problem_formulation",
+        "argument_structure"
+      ],
+      "layout_use": "forbidden",
+      "layout_authority": "current_user_template_or_committee_rules_only"
     },
     {
       "year": "2024",
@@ -108,7 +198,16 @@
       "figure_captions_observed": null,
       "table_captions_observed": null,
       "copyright_notice": "未经全国大学生数学建模竞赛组委会书面许可，请勿转载。2024高教社杯全国大学生数学建模竞赛B题论文展示（B195）。",
-      "analysis_only": true
+      "analysis_only": true,
+      "competition": "高教社杯全国大学生数学建模竞赛",
+      "learning_scope": [
+        "expression",
+        "reasoning_logic",
+        "problem_formulation",
+        "argument_structure"
+      ],
+      "layout_use": "forbidden",
+      "layout_authority": "current_user_template_or_committee_rules_only"
     },
     {
       "year": "2024",
@@ -124,7 +223,16 @@
       "table_captions_observed": 9,
       "copyright_notice": "未经全国大学生数学建模竞赛组委会书面许可，请勿转载。2024高教社杯全国大学生数学建模竞赛B题论文展示（B159）。",
       "analysis_only": true,
-      "body_page_complete": true
+      "body_page_complete": true,
+      "competition": "高教社杯全国大学生数学建模竞赛",
+      "learning_scope": [
+        "expression",
+        "reasoning_logic",
+        "problem_formulation",
+        "argument_structure"
+      ],
+      "layout_use": "forbidden",
+      "layout_authority": "current_user_template_or_committee_rules_only"
     },
     {
       "year": "2024",
@@ -139,7 +247,16 @@
       "figure_captions_observed": null,
       "table_captions_observed": null,
       "copyright_notice": "未经全国大学生数学建模竞赛组委会书面许可，请勿转载。2024高教社杯全国大学生数学建模竞赛C题论文展示（C234）。",
-      "analysis_only": true
+      "analysis_only": true,
+      "competition": "高教社杯全国大学生数学建模竞赛",
+      "learning_scope": [
+        "expression",
+        "reasoning_logic",
+        "problem_formulation",
+        "argument_structure"
+      ],
+      "layout_use": "forbidden",
+      "layout_authority": "current_user_template_or_committee_rules_only"
     },
     {
       "year": "2024",
@@ -154,7 +271,16 @@
       "figure_captions_observed": null,
       "table_captions_observed": null,
       "copyright_notice": "未经全国大学生数学建模竞赛组委会书面许可，请勿转载。2024高教社杯全国大学生数学建模竞赛C题论文展示（C094）。",
-      "analysis_only": true
+      "analysis_only": true,
+      "competition": "高教社杯全国大学生数学建模竞赛",
+      "learning_scope": [
+        "expression",
+        "reasoning_logic",
+        "problem_formulation",
+        "argument_structure"
+      ],
+      "layout_use": "forbidden",
+      "layout_authority": "current_user_template_or_committee_rules_only"
     },
     {
       "year": "2024",
@@ -170,7 +296,16 @@
       "table_captions_observed": 2,
       "copyright_notice": "未经全国大学生数学建模竞赛组委会书面许可，请勿转载。2024高教社杯全国大学生数学建模竞赛C题论文展示（C063）。",
       "analysis_only": true,
-      "body_page_complete": true
+      "body_page_complete": true,
+      "competition": "高教社杯全国大学生数学建模竞赛",
+      "learning_scope": [
+        "expression",
+        "reasoning_logic",
+        "problem_formulation",
+        "argument_structure"
+      ],
+      "layout_use": "forbidden",
+      "layout_authority": "current_user_template_or_committee_rules_only"
     },
     {
       "year": "2024",
@@ -186,7 +321,16 @@
       "table_captions_observed": 1,
       "copyright_notice": "未经全国大学生数学建模竞赛组委会书面许可，请勿转载。2024高教社杯全国大学生数学建模竞赛C题论文展示（C038）。",
       "analysis_only": true,
-      "body_page_complete": false
+      "body_page_complete": false,
+      "competition": "高教社杯全国大学生数学建模竞赛",
+      "learning_scope": [
+        "expression",
+        "reasoning_logic",
+        "problem_formulation",
+        "argument_structure"
+      ],
+      "layout_use": "forbidden",
+      "layout_authority": "current_user_template_or_committee_rules_only"
     },
     {
       "year": "2024",
@@ -202,7 +346,16 @@
       "table_captions_observed": 0,
       "copyright_notice": "未经全国大学生数学建模竞赛组委会书面许可，请勿转载。2024高教社杯全国大学生数学建模竞赛D题论文展示（D033）。",
       "analysis_only": true,
-      "body_page_complete": true
+      "body_page_complete": true,
+      "competition": "高教社杯全国大学生数学建模竞赛",
+      "learning_scope": [
+        "expression",
+        "reasoning_logic",
+        "problem_formulation",
+        "argument_structure"
+      ],
+      "layout_use": "forbidden",
+      "layout_authority": "current_user_template_or_committee_rules_only"
     },
     {
       "year": "2024",
@@ -217,7 +370,16 @@
       "figure_captions_observed": null,
       "table_captions_observed": null,
       "copyright_notice": "未经全国大学生数学建模竞赛组委会书面许可，请勿转载。2024高教社杯全国大学生数学建模竞赛E题论文展示（E218）。",
-      "analysis_only": true
+      "analysis_only": true,
+      "competition": "高教社杯全国大学生数学建模竞赛",
+      "learning_scope": [
+        "expression",
+        "reasoning_logic",
+        "problem_formulation",
+        "argument_structure"
+      ],
+      "layout_use": "forbidden",
+      "layout_authority": "current_user_template_or_committee_rules_only"
     },
     {
       "year": "2024",
@@ -232,7 +394,16 @@
       "figure_captions_observed": null,
       "table_captions_observed": null,
       "copyright_notice": "未经全国大学生数学建模竞赛组委会书面许可，请勿转载。2024高教社杯全国大学生数学建模竞赛E题论文展示（E061）。",
-      "analysis_only": true
+      "analysis_only": true,
+      "competition": "高教社杯全国大学生数学建模竞赛",
+      "learning_scope": [
+        "expression",
+        "reasoning_logic",
+        "problem_formulation",
+        "argument_structure"
+      ],
+      "layout_use": "forbidden",
+      "layout_authority": "current_user_template_or_committee_rules_only"
     },
     {
       "year": "2024",
@@ -247,10 +418,20 @@
       "figure_captions_observed": null,
       "table_captions_observed": null,
       "copyright_notice": "未经全国大学生数学建模竞赛组委会书面许可，请勿转载。2024高教社杯全国大学生数学建模竞赛E题论文展示（E010）。",
-      "analysis_only": true
+      "analysis_only": true,
+      "competition": "高教社杯全国大学生数学建模竞赛",
+      "learning_scope": [
+        "expression",
+        "reasoning_logic",
+        "problem_formulation",
+        "argument_structure"
+      ],
+      "layout_use": "forbidden",
+      "layout_authority": "current_user_template_or_committee_rules_only"
     }
   ],
   "profiled_papers": [
+    "YRDMCM260704",
     "A053",
     "B159",
     "C038",
@@ -258,7 +439,50 @@
   ],
   "cautions": [
     "Profile coverage is partial and does not imply the unprofiled papers were uninspected or unsuitable.",
-    "Page and figure counts are corpus observations, not competition rules."
+    "Page and figure counts are corpus observations, not competition rules.",
+    "YRDMCM260704 is a single user-supplied source; its rhetorical moves are provisional until compared with additional works.",
+    "Competition labels are mandatory; do not merge writing observations across competitions into one rule set.",
+    "All paper records are for expression and reasoning study only; layout use is forbidden."
   ],
-  "generated_at": "2026-12-11T15:12:02.9180715Z"
+  "generated_at": "2026-12-11T15:12:02.9180715Z",
+  "learning_boundary": {
+    "learning_scope": [
+      "expression",
+      "reasoning_logic",
+      "problem_formulation",
+      "argument_structure"
+    ],
+    "layout_use": "forbidden",
+    "layout_authority": "current_user_template_or_committee_rules_only",
+    "competition_isolation": "Summarize writing observations per competition. Do not blend papers from different competitions into one style rule set."
+  },
+  "competitions": [
+    {
+      "competition": "2026年第六届长三角高校数学建模竞赛",
+      "paper_ids": [
+        "YRDMCM260704"
+      ]
+    },
+    {
+      "competition": "高教社杯全国大学生数学建模竞赛",
+      "paper_ids": [
+        "A242",
+        "A178",
+        "A163",
+        "A053",
+        "A016",
+        "B196",
+        "B195",
+        "B159",
+        "C234",
+        "C094",
+        "C063",
+        "C038",
+        "D033",
+        "E218",
+        "E061",
+        "E010"
+      ]
+    }
+  ]
 }

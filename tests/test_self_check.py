@@ -18,7 +18,7 @@ class SelfCheckTests(unittest.TestCase):
         root = Path(__file__).resolve().parents[1]
         result = audit(root)
         self.assertEqual(result["skill_root"], ".")
-        self.assertEqual(result["skill_root_name"], "quantitative-modeling-paper-v0-5")
+        self.assertEqual(result["skill_root_name"], "quantitative-modeling-paper-v0-7-1")
         self.assertNotIn(str(Path.home()), json.dumps(result, ensure_ascii=False))
 
 

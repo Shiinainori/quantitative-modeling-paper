@@ -25,6 +25,17 @@ class FullWorkflowTests(unittest.TestCase):
                 text=True,
             )
 
+            authority_path = root / "analysis" / "FORMAT_AUTHORITY.json"
+            authority = json.loads(authority_path.read_text(encoding="utf-8"))
+            authority.update(
+                {
+                    "status": "confirmed",
+                    "confirmed_by": "user",
+                    "user_response": "Fixture user confirmed continuous body layout, no TOC, A4 paper.",
+                }
+            )
+            authority_path.write_text(json.dumps(authority, ensure_ascii=False), encoding="utf-8")
+
             sources = json.loads((root / "inputs" / "SOURCES.json").read_text(encoding="utf-8"))
             sources["sources"] = [{"path": "inputs/problem.txt", "kind": "problem", "sha256": "fixture"}]
             (root / "inputs" / "SOURCES.json").write_text(json.dumps(sources), encoding="utf-8")
@@ -203,6 +214,37 @@ class FullWorkflowTests(unittest.TestCase):
             (root / "paper" / "main.pdf").write_bytes(b"%PDF-1.4\nfixture paper\n%%EOF\n")
             (root / "paper" / "COMPILE_REPORT.md").write_text(
                 "# Compile Report\nPASS\n",
+                encoding="utf-8",
+            )
+
+            corpus = root / "references" / "local-corpus.md"
+            corpus.write_text("A local benchmark corpus used for the fixture.\n", encoding="utf-8")
+            pdf = root / "paper" / "main.pdf"
+            similarity_audit = {
+                "schema_version": 1,
+                "kind": "local_text_similarity_screening",
+                "local_only": True,
+                "network_access": False,
+                "external_service_called": False,
+                "threshold_percent": 10,
+                "threshold_source": "user_specified",
+                "threshold_explicit": True,
+                "candidate": str(pdf.resolve()),
+                "reference_corpus": str(corpus.resolve()),
+                "metrics": {
+                    "external_similarity_percent": 0,
+                    "max_source_similarity_percent": 0,
+                    "internal_duplication_percent": 0,
+                },
+                "candidate_inventory": [
+                    {"path": "main.pdf", "sha256": hashlib.sha256(pdf.read_bytes()).hexdigest()}
+                ],
+                "unreadable_reference_files": [],
+                "limitations": ["Local corpus only; no external service was called."],
+                "passed": True,
+            }
+            (root / "references" / "SIMILARITY_AUDIT.json").write_text(
+                json.dumps(similarity_audit),
                 encoding="utf-8",
             )
 

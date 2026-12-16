@@ -1,6 +1,10 @@
 from __future__ import annotations
 
+import argparse
+import json
+import subprocess
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -15,8 +19,10 @@ from corpus_curator import (
     Link,
     _match_paper,
     configured_user_agent,
+    discover,
     parse_html,
 )
+import corpus_curator as corpus_module
 
 
 class CorpusCuratorTests(unittest.TestCase):
@@ -56,6 +62,88 @@ class CorpusCuratorTests(unittest.TestCase):
         )
         vendor = bytes.fromhex("436f646578").decode("ascii")
         self.assertNotIn(vendor, DEFAULT_USER_AGENT)
+
+    def test_discover_records_competition_and_learning_boundary(self):
+        index_html = '''
+        <html><head><title>2026 高教社杯优秀论文</title></head><body>
+        <a href="https://example.test/paper"
+           title="2026高教社杯全国大学生数学建模竞赛A题论文展示（A20）">A20</a>
+        </body></html>
+        '''
+        article_html = '''
+        <html><head><title>2026 A题论文 A20</title>
+        <meta name="description" content="未经组委会许可，请勿转载。"></head><body>
+        <img src="/page-0.jpg" alt="A020_0">
+        </body></html>
+        '''
+
+        class FakeCurator:
+            def __init__(self, out_dir, delay, timeout):
+                self.robots = {}
+                self.out_dir = Path(out_dir)
+
+            def fetch(self, url, suffix=".html"):
+                pages = {
+                    "https://example.test/index": index_html,
+                    "https://example.test/paper": article_html,
+                }
+                return pages[url], self.out_dir / "cache" / (url.rsplit("/", 1)[-1] + suffix)
+
+            def save_logs(self):
+                return None
+
+        with tempfile.TemporaryDirectory() as temp:
+            out = Path(temp) / "corpus"
+            args = argparse.Namespace(
+                index_url=["https://example.test/index"],
+                paper_url=[],
+                out=out,
+                year="2026",
+                problem="A",
+                max_papers=3,
+                visual_pages=0,
+                delay=2.0,
+                timeout=30,
+                competition="高教社杯",
+            )
+            original = corpus_module.Curator
+            corpus_module.Curator = FakeCurator
+            try:
+                result = discover(args)
+            finally:
+                corpus_module.Curator = original
+
+            self.assertEqual(result["filters"]["competition"], "高教社杯")
+            self.assertEqual(len(result["papers"]), 1)
+            paper = result["papers"][0]
+            self.assertEqual(paper["competition"], "高教社杯")
+            self.assertEqual(paper["layout_use"], "forbidden")
+            self.assertIn("expression", paper["learning_scope"])
+            self.assertIn("problem_formulation", paper["learning_scope"])
+            registry = json.loads((out / "SOURCE_REGISTRY.json").read_text(encoding="utf-8"))
+            self.assertEqual(registry["papers"][0]["competition"], "高教社杯")
+            markdown = (out / "SOURCE_REGISTRY.md").read_text(encoding="utf-8")
+            self.assertIn("## Competition: 高教社杯", markdown)
+            self.assertIn("Layout use is forbidden", markdown)
+
+    def test_cli_requires_competition_classification(self):
+        script = Path(__file__).resolve().parents[1] / "scripts" / "corpus_curator.py"
+        result = subprocess.run(
+            [
+                sys.executable,
+                str(script),
+                "--index-url",
+                "https://example.test/index",
+                "--out",
+                str(Path(tempfile.gettempdir()) / "unused-corpus"),
+            ],
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+        )
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("--competition", result.stderr)
 
 
 if __name__ == "__main__":

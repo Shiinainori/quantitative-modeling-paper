@@ -8,7 +8,8 @@ but the final judgment requires reading the paper.
 | Dimension | What good looks like |
 |---|---|
 | Structure | Sections serve an argument; no ornamental sections |
-| Abstract | Each question has method, decisive result, mechanism/comparison, boundary |
+| Abstract | Each question has method, decisive result, mechanism/comparison, boundary; permitted emphasis highlights 1--3 key values or a key formula |
+| Emphasis | Short permitted bold anchors index the decisive assumption consequence, model term, result, validation condition, and generalization boundary without turning prose into a bold wall |
 | Assumptions | Key simplifications state evidence, model effect, and bias/regime |
 | Argument | Model choices have reasons, alternatives, and failure conditions |
 | Results | Numbers are interpreted and connected to mechanism and consequence |
@@ -17,6 +18,8 @@ but the final judgment requires reading the paper.
 | Literature | Verified sources support methods and comparisons, not decorative count |
 | Language | No workflow jargon, AI filler, bullets, or repeated paragraph openings |
 | Rhetoric | Thesis and synthesis distinguish the paper from a staged solution log |
+| Generalization | Transferable model structure, adjacent uses, and re-identification boundary are explicit |
+| Appendix | Reader-facing reproducibility record: environment, dependencies, problem-organized code/data/outputs; no audit or workflow trail |
 
 ## Bands
 
@@ -40,8 +43,17 @@ Revise before submission if any of these holds:
 - no comparison/alternative exists for a central claim;
 - sensitivity is absent for a parameter that could change the conclusion;
 - internal workflow language appears in the paper;
+- an appendix registers audit/build/checker files or contains instructions aimed
+  at a future author rather than the reader;
+- several paragraph openings reuse a formulaic "not A, but B" contrast;
+- a multi-question paper claims a reusable model but gives no transferable
+  structure or re-identification boundary;
 - a key assumption has no basis or model consequence and reads like a process declaration;
 - the abstract only sequences methods and outputs without a cross-question synthesis;
+- permitted emphasis is absent from the abstract or from every substantive
+  argument role that carries a decisive body claim;
+- emphasis marks whole sentences, paragraphs, headings, generic method names, or
+  so many metrics that it stops functioning as a hierarchy;
 - length increases through run narration rather than modeling judgment;
 - a reference cannot be verified;
 - a claim reports a capability marked fail or pending;

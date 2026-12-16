@@ -29,7 +29,7 @@ from common import read_text, write_json_atomic
 
 USER_AGENT_ENV = "QUANTITATIVE_MODELING_PAPER_USER_AGENT"
 DEFAULT_USER_AGENT = (
-    "quantitative-modeling-paper/0.5.1 "
+    "quantitative-modeling-paper/0.7.1 "
     "(public educational benchmark; respectful crawl)"
 )
 
@@ -48,6 +48,20 @@ IMAGE_RE = re.compile(
     r"(?P<paper>[A-E]\d+)_(?:页面_)?(?P<page>\d+)(?:\.(?:jpe?g|png))?",
     re.I,
 )
+LEARNING_BOUNDARY = {
+    "learning_scope": [
+        "expression",
+        "reasoning_logic",
+        "problem_formulation",
+        "argument_structure",
+    ],
+    "layout_use": "forbidden",
+    "layout_authority": "current_user_template_or_committee_rules_only",
+    "competition_isolation": (
+        "Summarize writing observations per competition. Do not blend papers from "
+        "different competitions into one style rule set."
+    ),
+}
 
 
 @dataclass
@@ -279,6 +293,7 @@ def _match_paper(link: Link, year: str | None, problem: str | None) -> dict[str,
 
 
 def discover(args: argparse.Namespace) -> dict[str, Any]:
+    competition = str(getattr(args, "competition", "") or "").strip() or "unclassified"
     curator = Curator(args.out, args.delay, args.timeout)
     candidates: dict[str, dict[str, Any]] = {}
     index_pages: list[dict[str, Any]] = []
@@ -298,7 +313,7 @@ def discover(args: argparse.Namespace) -> dict[str, Any]:
             if metadata is None:
                 continue
             url = urllib.parse.urljoin(supplied_url, link.href)
-            candidates[url] = {**metadata, "url": url}
+            candidates[url] = {**metadata, "competition": competition, "url": url}
 
     for seed_url in args.paper_url:
         body, cache_path = curator.fetch(seed_url)
@@ -306,7 +321,12 @@ def discover(args: argparse.Namespace) -> dict[str, Any]:
         metadata = _match_paper(Link("", title=info.title, text=info.title), args.year, args.problem)
         if metadata is None:
             continue
-        candidates[seed_url] = {**metadata, "url": seed_url, "seed_page": str(cache_path)}
+        candidates[seed_url] = {
+            **metadata,
+            "competition": competition,
+            "url": seed_url,
+            "seed_page": str(cache_path),
+        }
 
     selected = sorted(
         candidates.values(),
@@ -345,13 +365,19 @@ def discover(args: argparse.Namespace) -> dict[str, Any]:
                 "copyright_notice": info.description,
                 "visual_pages": image_urls,
                 "license_note": "Analyze locally; do not redistribute full text or page images.",
+                **LEARNING_BOUNDARY,
             }
         )
     curator.save_logs()
     result = {
         "schema_version": 1,
         "generated_at": _timestamp(),
-        "filters": {"year": args.year, "problem": args.problem, "max_papers": args.max_papers},
+        "filters": {
+            "competition": competition,
+            "year": args.year,
+            "problem": args.problem,
+            "max_papers": args.max_papers,
+        },
         "index_pages": index_pages,
         "papers": registry,
         "robots": list(curator.robots.values()),
@@ -368,6 +394,7 @@ def discover(args: argparse.Namespace) -> dict[str, Any]:
 
 
 def _registry_markdown(result: dict[str, Any]) -> str:
+    competition = result.get("filters", {}).get("competition", "unclassified")
     lines = [
         "# Source Registry",
         "",
@@ -375,24 +402,38 @@ def _registry_markdown(result: dict[str, Any]) -> str:
         "",
         "## Policy",
         "",
+        f"- Competition: `{competition}`",
         f"- User-Agent: `{USER_AGENT}`",
         f"- Context chunk ceiling: {result['usage_limits']['max_context_chunk_chars']} characters",
         "- Visual pages: OCR/vision locally; do not call `view_image` on benchmark pages in the writing session.",
+        "- Learning scope: expression, reasoning logic, problem formulation, and argument structure only.",
+        "- Layout use is forbidden. Fonts, margins, page breaks, TOC, cover, and figure placement come only from the user's current template or organizer rules.",
         "",
         "## Papers",
         "",
     ]
+    grouped: dict[str, list[dict[str, Any]]] = {}
     for paper in result["papers"]:
+        grouped.setdefault(str(paper.get("competition", "unclassified")), []).append(paper)
+    for group_name in sorted(grouped):
         lines += [
-            f"### {paper['year']} {paper['problem']}题 {paper['paper_id'] or 'unknown-id'}",
-            "",
-            f"- Title: {paper['title']}",
-            f"- URL: {paper['url']}",
-            f"- Local cache: `{paper['article_cache']}`",
-            f"- Visual pages: {len(paper['visual_pages'])}",
-            f"- Copyright: {paper['copyright_notice'] or 'not declared on page'}",
+            f"## Competition: {group_name}",
             "",
         ]
+        for paper in grouped[group_name]:
+            lines += [
+                f"### {paper['year']} {paper['problem']}题 {paper['paper_id'] or 'unknown-id'}",
+                "",
+                f"- Competition: {paper.get('competition', 'unclassified')}",
+                f"- Title: {paper['title']}",
+                f"- URL: {paper['url']}",
+                f"- Local cache: `{paper['article_cache']}`",
+                f"- Visual pages: {len(paper['visual_pages'])}",
+                f"- Copyright: {paper['copyright_notice'] or 'not declared on page'}",
+                f"- Learning scope: {', '.join(paper.get('learning_scope', []))}",
+                f"- Layout use: {paper.get('layout_use', 'forbidden')}",
+                "",
+            ]
     return "\n".join(lines)
 
 
@@ -401,6 +442,11 @@ def main() -> int:
     parser.add_argument("--index-url", action="append", required=True, help="Public index page; repeat to merge sources")
     parser.add_argument("--paper-url", action="append", default=[], help="Direct public article page when an index is dynamic")
     parser.add_argument("--out", required=True, type=Path)
+    parser.add_argument(
+        "--competition",
+        required=True,
+        help="Competition name for corpus isolation, e.g. 高教社杯, MCM/ICM, 长三角, 亚太杯",
+    )
     parser.add_argument("--year")
     parser.add_argument("--problem", choices=["A", "B", "C", "D", "E", "a", "b", "c", "d", "e"])
     parser.add_argument("--max-papers", type=int, default=6)

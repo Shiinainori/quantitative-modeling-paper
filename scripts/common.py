@@ -32,9 +32,15 @@ def sha256_file(path: Path) -> str:
 
 def read_text(path: Path, default: str = "") -> str:
     try:
-        return path.read_text(encoding="utf-8", errors="replace")
+        raw = path.read_bytes()
     except OSError:
         return default
+    for encoding in ("utf-8-sig", "gb18030"):
+        try:
+            return raw.decode(encoding)
+        except UnicodeDecodeError:
+            continue
+    return raw.decode("utf-8", errors="replace")
 
 
 def load_json(path: Path, default: Any = None) -> Any:

@@ -14,6 +14,25 @@ Read `references/writing-playbook.md` and complete
 Read `references/evidence-to-prose.md` when the draft is numerically correct but
 still reads like an artifact report.
 
+## Format Authority Gate
+
+Do not begin manuscript drafting until `analysis/FORMAT_AUTHORITY.json` is
+`confirmed` by the user with real evidence. Valid evidence is a non-empty user
+answer to the format questions, a non-empty current template file, or non-empty
+official organizer rule files. `confirmed_by` must be `user`; the assistant must
+never confirm its own layout assumptions.
+
+While the authority is `blocked`, the project may continue analysis, modeling,
+implementation, evidence computation, literature verification, and
+competition-isolated corpus learning. It may not draft a submission manuscript,
+finalize figure/table layout, compile a submission PDF, or claim formatting
+compliance.
+
+Ask the user for the current paper's unresolved fields rather than importing
+them from a past competition or an exemplary paper: page size and margins,
+font and heading hierarchy, table of contents, page breaks and page limit,
+anonymity, submission format, emphasis policy, and figure/table placement.
+
 ## Source Priority
 
 Use:
@@ -48,6 +67,27 @@ competition rules:
 
 Use stable, semantic section files under `paper/sections/`. Preserve the user's
 template preamble, class, fonts, margins, cover, and citation engine.
+
+### Layout Is Not a Rhetorical Move
+
+Benchmark papers may be read for argument order, evidence use, and academic
+prose. Do not infer their table of contents, cover, chapter page breaks, heading
+numbering, margins, fonts, or figure placement as competition requirements.
+
+- Add a table of contents only when the current rules, user instruction, or
+  supplied template explicitly requires it. When the rule is silent or forbids
+  it, omit the table of contents.
+- Let ordinary body sections flow continuously. Do not insert `\clearpage`,
+  `\newpage`, or `\pagebreak` between sections unless the template requires it.
+- Manual breaks may separate the body from references and the appendix when
+  appropriate, but they must not be used to reach a page count.
+- Never enlarge spacing, figures, headings, or blank regions to fill a page
+  target. A 30-page requirement means roughly 30 pages of substantive academic
+  content after normal typesetting. If the continuous draft is shorter, improve
+  the derivation, comparison, validation, mechanism, uncertainty, or
+  generalization.
+- Inspect the PDF for large unexplained gaps, orphaned headings, nearly empty
+  pages, and repeated page-bottom whitespace caused by forced breaks.
 
 ## Argument First
 
@@ -89,6 +129,29 @@ just another table of numbers.
 - Do not claim a capability that is marked `fail` or `pending` in the audit.
 - Do not put workflow, checker, file-name, or skill terminology in the paper.
 - Do not turn the paper into a checklist or artifact report.
+- Write mechanism and evidence, not a chronological account of tool use,
+  file creation, checking, or repair.
+
+## Editorial Emphasis
+
+After the argument and evidence are stable, add a short emphasis hierarchy when
+the supplied rules and template permit it:
+
+- abstract: 1--3 decisive values or one key formula per question;
+- assumptions: the consequence or valid regime of an assumption that changes the
+  model;
+- model: a decisive equation term, constraint, state relation, or information
+  boundary;
+- results: the main result or comparison that changes the decision;
+- validation and evaluation: a failure condition, limitation, transferable
+  structure, or conclusion boundary.
+
+Use `\textbf{...}` for the shortest grammatical unit that preserves the claim.
+Use `\mathbf`/`\bm` only for a decisive mathematical term. This is not a quota to
+bold every section or every number. Never bold whole sentences, paragraphs,
+headings, method names, file or workflow terms, or ordinary transition prose. If
+the current rule or template prohibits emphasis, record that prohibition and use
+sectioning, equation display, and table structure instead.
 
 ## Abstract
 
@@ -129,6 +192,24 @@ Before writing `\cite{...}`:
 Never use an unresolved placeholder in a final manuscript. If no source supports
 a claim, narrow the claim, derive it in the paper, or remove it.
 
+## Appendix
+
+Treat an appendix as reader-facing scholarly material. Start with one short
+paragraph describing the computing environment, core dependencies, and the
+contents that follow. Group code and data by question or mathematical function,
+keep comments close to non-obvious logic, and identify inputs, outputs, and any
+body-relevant supplemental result.
+
+Do not place internal audit directories, compile reports, similarity reports,
+workflow receipts, quality-gate output, prompts, chat transcripts, or
+future-author instructions in the appendix. If the current competition requires
+source code, follow its required font, placement, and completeness rules; that
+requirement does not make internal workflow artifacts part of the academic
+record.
+
+The appendix passes review when a reader can use it to reproduce or inspect the
+reported computations without learning how the author managed the project.
+
 ## Readiness Gate
 
 The writing stage passes when:
@@ -139,7 +220,11 @@ The writing stage passes when:
 - all figures are referenced and interpreted;
 - all citations match the verified ledger;
 - every cited key has a passing claim row with a locator;
+- the appendix contains no internal audit/build/workflow registry or directive
+  aimed at a later author;
 - unresolved placeholders are absent;
+- the table of contents and body page breaks follow the current rules rather
+  than benchmark-paper imitation;
 - the active source compiles or is ready for final compilation.
 
 Before declaring the writing stage complete, run:

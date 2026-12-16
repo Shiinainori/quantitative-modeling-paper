@@ -103,7 +103,7 @@ Remove internal process language such as "verifiable and traceable", "quality
 gate", "processing loop", or "the result file proves the assumption". These
 phrases describe the author's workflow, not the science.
 
-## 5. Abstract: Thesis, Progression, Synthesis
+## 5. Abstract and Whole-Paper Emphasis
 
 For a Chinese modeling competition, a question-by-question organization is often
 appropriate, but it is not the only valid form. Put a problem-specific thesis
@@ -137,6 +137,15 @@ result JSON, workbook, or figure.
 An abstract is still weak when every question reports a method and number but no
 question changes the criterion or mechanism and no synthesis spans the paper.
 The failure is not the phrase "Problem N"; it is reasoning by task narration.
+
+When the supplied rules and template permit emphasis, the abstract is only the
+first emphasis layer. Add short bold anchors in the body at decisive assumption
+consequences, core equation terms or constraints, main results and comparisons,
+validation or failure conditions, and generalization boundaries. Bold the
+shortest semantic unit, not whole sentences, paragraphs, headings, method names,
+or every metric. Cover the argument roles that occur; do not force a fixed number
+of bold spans into every section. If emphasis is prohibited, record the rule and
+use structural hierarchy instead.
 
 ## 6. Results: Number -> Meaning -> Mechanism -> Consequence
 
@@ -295,3 +304,18 @@ Treat these as multi-source observations, not a mandatory section template. Some
 award-winning papers also contain terse assumption lists or procedure-heavy
 sections; record and avoid those weaknesses. Do not copy sentences or values.
 Transfer only the argumentative operations that fit the current task.
+
+## 14. Appendices: Reproducibility Record, Not a Work Log
+
+Use one concise lead paragraph to identify the implementation language, core
+libraries, and the material supplied below. Organize subsections by question or
+mathematical function. Keep code comments near the logic they explain, and state
+the purpose of important inputs, outputs, and supplemental results.
+
+Read the appendix as a reviewer would. A reader should be able to inspect the
+computation, not reconstruct the author's workflow. Remove audit directories,
+compile or similarity reports, workflow receipts, quality-gate language, prompts,
+chat transcripts, and directives such as `if the main text later needs ...` or
+`do not cite from memory`. If the supplied competition requires complete code,
+keep it complete and follow its formatting rule without adding internal process
+records.

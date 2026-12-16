@@ -4,32 +4,53 @@
 
 Use the following order:
 
-1. official competition rules and required template;
+1. the user's recorded confirmation in `analysis/FORMAT_AUTHORITY.json` backed by
+   the current official competition rules and required template;
 2. user-provided school, journal, or organizer style guide;
-3. this skill's conservative competition-safe fallback.
+3. this skill's conservative competition-safe fallback for evidence figures
+   before final layout.
 
 There is no single official RGB palette shared by all mathematical-modeling
 competitions. Do not claim that a particular color set is mandated when the
 competition only requires template compliance and print readability.
+
+The fallback is not permission to write or compile a submission paper. If
+`FORMAT_AUTHORITY.json` is blocked, final page geometry, fonts, TOC, page breaks,
+anonymity, and figure/table layout remain unresolved. Benchmark papers belong to
+a named competition and may inform expression and reasoning only; they are never
+a layout authority.
 
 ## Paper Style
 
 - Keep body text black or near-black on a white page.
 - Preserve the supplied template's fonts, margins, heading hierarchy, line
   spacing, cover, and citation engine.
+- Do not add a table of contents unless the current competition rules, user
+  instruction, or template explicitly require one. Silence does not authorize a
+  TOC.
+- When the user-confirmed current template does not require chapter page breaks,
+  use continuous body layout. Do not force each chapter onto a new page or use
+  blank space to satisfy a body-page target.
+- Benchmark-paper appearance is not a style requirement. Learn argumentative and
+  linguistic moves, not cover pages, TOCs, page breaks, or decorative layout.
 - Do not put headings on decorative colored blocks.
 - Do not use gradients, page background colors, emoji, ornamental icons, or
   marketing-style callouts in the paper.
-- Use emphasis for decisions, definitions, failures, and conclusions, not as a
-  substitute for structure.
+- Use bold as a restrained semantic index: decisive abstract results, key
+  assumptions or constraints, main findings, failure conditions, and
+  generalization boundaries may receive short anchors. Never bold whole
+  sentences, paragraphs, headings, generic method labels, or every metric, and
+  obey any template prohibition on emphasis.
 - Use tables for exact values and figures for relationships or evidence.
 - Keep Chinese punctuation, units, symbols, and numbering consistent.
 - Do not turn every section into a bullet list. Use prose for reasoning and lists
   for procedures, assumptions, or parameter sets.
 
 When no template specifies otherwise, Chinese body text may use a Song-style
-serif and headings may use a Hei-style sans serif. Treat this as a fallback, not
-as a replacement for the official template.
+serif and headings may use a Hei-style sans serif. Treat this as a fallback for
+local evidence drafts only, not as a replacement for the official template and
+not as permission to compile a submission paper while
+`analysis/FORMAT_AUTHORITY.json` is blocked.
 
 ## Competition-Safe Palette
 

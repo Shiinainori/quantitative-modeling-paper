@@ -24,7 +24,8 @@ REFERENCE_RE = re.compile(
     re.I,
 )
 APPENDIX_RE = re.compile(
-    r"(?m)^\s*(?:#{1,6}\s*)?(?:附\s*录|appendix)\s*[:：]?\s*$",
+    r"(?m)^\s*(?:#{1,6}\s*)?(?:[A-Z]\s*)?(?:附\s*录(?:\s*[A-Z])?|appendix(?:\s+[A-Z])?)"
+    r"\s*(?:[:：]\s*[^\n]{0,80})?\s*$",
     re.I,
 )
 CJK_RE = re.compile(r"[\u3400-\u4dbf\u4e00-\u9fff]")
@@ -86,6 +87,14 @@ AI_FLUFF = (
     "综上所述", "赋能", "抓手", "闭环", "兜底", "对齐", "颗粒度",
     "delve", "pivotal", "noteworthy", "it is worth noting",
 )
+CONTRASTIVE_TEMPLATE_RE = re.compile(
+    r"(?:不是|并非|并不是)[^。！？!?\n]{0,80}?(?:而是|才)[^。！？!?\n]{0,80}"
+)
+CONTRASTIVE_OPENING_RE = re.compile(r"^\s*(?:不是|并非|并不是)")
+GENERALIZATION_WORDS = (
+    "模型推广", "模型迁移", "可迁移", "迁移到", "推广到", "泛化能力", "泛化到",
+    "generalization", "generalize", "transferable",
+)
 ABSTRACT_STEP_WORDS = (
     "首先", "其次", "接着", "然后", "随后", "最后", "第一步", "第二步", "第三步",
     "first", "then", "next", "finally",
@@ -114,12 +123,56 @@ ASSUMPTION_META_WORDS = (
     "本文采用以下", "以下假设", "可检验、可追踪", "可审计", "本文假设",
 )
 
+AUTHOR_PROCESS_PATTERNS = (
+    (
+        "若后续正文…应先",
+        re.compile(
+            r"(?:若|如果)\s*(?:后续|以后|之后)?\s*(?:正文|论文|稿件|本稿)"
+            r"[^。！？!?\n]{0,100}?(?:应|须|需|必须|务必|先|再)"
+            r"[^。！？!?\n]{0,140}",
+            re.I,
+        ),
+    ),
+    (
+        "不能仅凭标题或记忆",
+        re.compile(
+            r"不能(?:仅|只)?凭(?:标题|记忆|印象)"
+            r"[^。！？!?\n]{0,80}?(?:参考文献|文献|补写|补引|引用)",
+            re.I,
+        ),
+    ),
+    (
+        "不能把结果文件当作证据",
+        re.compile(
+            r"(?:不能|不得|不要)把[^。！？!?\n]{0,80}?"
+            r"(?:结果文件|报告文件|检查结果|审计结果)"
+            r"[^。！？!?\n]{0,60}?(?:当作|作为)"
+            r"[^。！？!?\n]{0,50}?(?:证据|结论)",
+            re.I,
+        ),
+    ),
+    (
+        "内部审计/构建文件",
+        re.compile(
+            r"(?i)(?:\baudit[/\\]|\bCOMPILE_REPORT(?:\.md)?\b|"
+            r"\bSIMILARITY_AUDIT(?:\.json)?\b|\bWORKFLOW_CHECK\b|"
+            r"\bPAPER_QUALITY_AUDIT\b|\bSKILL_SELF_CHECK\b|"
+            r"\bLITERATURE_AUDIT(?:\.json)?\b)"
+        ),
+    ),
+    (
+        "内部流程报告",
+        re.compile(r"质量门|能力验收|内部流程|工作流报告|检查报告|审计报告|构建报告", re.I),
+    ),
+)
+
 
 @dataclass
 class PaperDoc:
     path: Path
     raw: str
     text: str
+    appendix: str
     abstract: str
     references: str
     source_kind: str
@@ -161,7 +214,7 @@ def _read_latex_tree(path: Path) -> str:
         if depth > 8 or current in seen:
             return ""
         seen.add(current)
-        text = read_text(current).split("\\appendix", 1)[0]
+        text = read_text(current)
 
         def replace_input(match: re.Match[str]) -> str:
             value = match.group(1).strip()
@@ -195,20 +248,33 @@ def load_doc(path: Path) -> PaperDoc:
     if path.suffix.lower() == ".pdf":
         raw = _pdf_text(path)
         text = raw
+        appendix = ""
         kind = "pdf"
     elif path.suffix.lower() == ".tex":
         raw = _read_latex_tree(path)
-        text = _latex_clean(raw)
+        latex_appendix = re.search(r"(?m)^\s*\\appendix\b.*$", raw)
+        if latex_appendix:
+            text = _latex_clean(raw[: latex_appendix.start()])
+            appendix = raw[latex_appendix.start():]
+        else:
+            text = _latex_clean(raw)
+            appendix = ""
         kind = "latex"
     elif path.suffix.lower() in {".md", ".txt"}:
         raw = read_text(path)
         text = raw
+        appendix = ""
         kind = "text"
     else:
         raise ValueError(f"unsupported input: {path}")
 
-    appendix_matches = list(APPENDIX_RE.finditer(text))
+    appendix_matches = [
+        match
+        for match in APPENDIX_RE.finditer(text)
+        if not re.search(r"(?:\s*\.\s*){3,}|\s+\d{1,4}\s*$", match.group(0))
+    ]
     if appendix_matches:
+        appendix = text[appendix_matches[0].start():]
         text = text[:appendix_matches[0].start()]
 
     abstract = ""
@@ -243,7 +309,7 @@ def load_doc(path: Path) -> PaperDoc:
             r"\[\s*\d{1,3}(?:\s*[,，\-–]\s*\d{1,3})*\s*\]",
             body_for_citations,
         )
-    return PaperDoc(path, raw, text, abstract, references, kind, citations)
+    return PaperDoc(path, raw, text, appendix, abstract, references, kind, citations)
 
 
 def _sentences(text: str) -> list[str]:
@@ -253,6 +319,15 @@ def _sentences(text: str) -> list[str]:
 def _count_words(text: str, words: tuple[str, ...]) -> int:
     lowered = text.lower()
     return sum(lowered.count(word.lower()) for word in words)
+
+
+def _process_leak_hits(text: str) -> list[str]:
+    hits = [word for word in PROCESS_LEAKS if word.lower() in text.lower()]
+    for _, pattern in AUTHOR_PROCESS_PATTERNS:
+        match = pattern.search(text)
+        if match:
+            hits.append(re.sub(r"\s+", " ", match.group(0)).strip()[:100])
+    return list(dict.fromkeys(hits))
 
 
 def _per_10k(value: int, text: str) -> float:
@@ -453,8 +528,13 @@ def analyze(doc: PaperDoc) -> dict[str, Any]:
     formulation_gap = _count_words(text, FORMULATION_GAP_WORDS)
     formulation_criterion = _count_words(text, FORMULATION_CRITERION_WORDS)
     formulation_alternative = _count_words(text, FORMULATION_ALT_WORDS)
-    process_hits = [word for word in PROCESS_LEAKS if word.lower() in text.lower()]
+    process_hits = _process_leak_hits(text)
+    appendix_process_hits = _process_leak_hits(doc.appendix)
+    all_process_hits = list(dict.fromkeys(process_hits + appendix_process_hits))
     fluff_hits = [word for word in AI_FLUFF if word.lower() in text.lower()]
+    contrastive_templates = CONTRASTIVE_TEMPLATE_RE.findall(text)
+    contrastive_template_count = len(contrastive_templates)
+    generalization_hits = [word for word in GENERALIZATION_WORDS if word.lower() in text.lower()]
     sections = _section_presence(text)
     questions = _question_coverage(text)
     abstract_questions = _question_coverage(abstract)
@@ -487,10 +567,15 @@ def analyze(doc: PaperDoc) -> dict[str, Any]:
     if paragraphs:
         opening_counts: dict[str, int] = {}
         for paragraph in paragraphs:
-            opening = re.sub(r"\s+", "", paragraph)[:8]
+            opening_text = re.sub(r"^\s*(?:#{1,6}\s*[^\n]*\n)+", "", paragraph)
+            opening = re.sub(r"\s+", "", opening_text)[:8]
             if len(opening) >= 4:
                 opening_counts[opening] = opening_counts.get(opening, 0) + 1
         repeated_openings = max(opening_counts.values(), default=0)
+    contrastive_opening_count = sum(
+        bool(CONTRASTIVE_OPENING_RE.match(re.sub(r"^\s*(?:#{1,6}\s*[^\n]*\n)+", "", paragraph)))
+        for paragraph in paragraphs
+    )
 
     bullet_lists = len(re.findall(r"\\begin\{itemize\}|\\begin\{enumerate\}", doc.raw, re.I))
     long_sentences = sum(
@@ -560,7 +645,13 @@ def analyze(doc: PaperDoc) -> dict[str, Any]:
     )
     unique_citations = len(set(doc.citation_keys))
     literature_score = min(5.0, 3.0 * min(1.0, bibliography_entries / 5.0) + 2.0 * min(1.0, unique_citations / 3.0))
-    language_penalty = min(4.0, 1.2 * len(process_hits) + 0.4 * len(fluff_hits) + 0.4 * bullet_lists)
+    language_penalty = min(
+        4.0,
+        1.2 * len(all_process_hits)
+        + 0.4 * len(fluff_hits)
+        + 0.4 * bullet_lists
+        + 0.15 * max(0, contrastive_template_count - 3),
+    )
     language_score = max(0.0, 4.0 - language_penalty)
     assumption_rhetoric = 1.0 if assumption_style["quality"] == "strong" else 0.5 if assumption_style["quality"] == "developing" else 0.0
     rhetoric_score = min(
@@ -571,7 +662,7 @@ def analyze(doc: PaperDoc) -> dict[str, Any]:
         + 1.0 * (not abstract_argument["process_like"])
         + assumption_rhetoric
         + 1.0 * bool(assumption_style["evidence_hits"] and assumption_style["impact_hits"])
-        + 0.5 * (not process_hits),
+        + 0.5 * (not all_process_hits),
     )
     raw_score = round(
         structure_score + formulation_score + abstract_score + argument_score + result_score + depth_score
@@ -623,12 +714,26 @@ def analyze(doc: PaperDoc) -> dict[str, Any]:
         recommendations.append("外部文献支撑偏少；补充真实的方法来源、对照研究或数据依据。")
     if process_hits:
         recommendations.append("正文检测到工程流程语汇，应改写为读者视角的学术表述：" + "、".join(process_hits[:6]))
+    if appendix_process_hits:
+        recommendations.append(
+            "附录检测到内部审计/构建文件或面向作者的流程指令；附录应只保留复现所需的环境、代码、数据和输出。"
+        )
     if fluff_hits:
         recommendations.append("正文存在口号式或模板化表达，应删除并替换为具体事实：" + "、".join(fluff_hits[:6]))
     if bullet_lists:
         recommendations.append("正文存在项目符号列表，竞赛论文主体通常应改为连贯段落。")
     if repeated_openings >= 4:
         recommendations.append("多个段落使用相同开头，需调整论证句式和承接关系。")
+    if contrastive_opening_count >= 2:
+        recommendations.append(
+            "多个段落以“不是……而是……”或同义对比模板开头；应直接陈述机制、判据或比较结果，避免统一修辞骨架。"
+        )
+    elif contrastive_template_count >= 5:
+        recommendations.append("正文多次使用“不是/并非……而是……”结构；保留确有科学必要的对比，其余改为直接命题。")
+    if sum(questions.values()) >= 3 and not generalization_hits:
+        recommendations.append(
+            "多问题论文缺少模型推广或迁移边界；应说明可复用的状态、信息集、结算和反事实结构，以及对象改变时必须重建的约束。"
+        )
 
     critical: list[str] = []
     if not abstract:
@@ -637,9 +742,10 @@ def analyze(doc: PaperDoc) -> dict[str, Any]:
         critical.append("没有识别到结果章节。")
     if not sections["evaluation"]:
         critical.append("没有识别到模型评价、局限或适用边界。")
-    severe_process = [word for word in process_hits if word in {"能力验收", "质量门", "本技能", "本 skill", "内部流程"}]
-    if severe_process:
-        critical.append("正文出现工程流程语汇：" + "、".join(severe_process))
+    if process_hits:
+        critical.append("正文出现工程流程语汇或面向作者的指令：" + "、".join(process_hits[:6]))
+    if appendix_process_hits:
+        critical.append("附录出现内部审计/构建文件登记或面向作者的流程指令：" + "、".join(appendix_process_hits[:6]))
     if assumption_style["quality"] == "process_like":
         critical.append(
             "模型假设写成流程声明或缺少科学依据："
@@ -695,9 +801,16 @@ def analyze(doc: PaperDoc) -> dict[str, Any]:
             "abstract_argument": abstract_argument,
             "assumption_style": assumption_style,
             "process_leaks": process_hits,
+            "appendix_present": bool(doc.appendix),
+            "appendix_chars": len(doc.appendix),
+            "appendix_process_leaks": appendix_process_hits,
             "ai_fluff": fluff_hits,
             "bullet_lists": bullet_lists,
             "repeated_openings": repeated_openings,
+            "contrastive_template_count": contrastive_template_count,
+            "contrastive_opening_count": contrastive_opening_count,
+            "generalization_detected": bool(generalization_hits),
+            "generalization_hits": generalization_hits,
             "long_sentences": long_sentences,
             "per_10k": per_10k,
         },
@@ -777,6 +890,24 @@ def _markdown(report: dict[str, Any]) -> str:
             f"- Process leaks: {', '.join(assumptions.get('process_hits', [])) or 'none'}",
             f"- Dimensional/identifiability basis: {assumptions.get('scale_justification')}",
         ]
+    lines += [
+        "",
+        "## Appendix Rhetoric",
+        "",
+        f"- Appendix detected: {candidate['metrics'].get('appendix_present', False)}",
+        f"- Appendix characters: {candidate['metrics'].get('appendix_chars', 0)}",
+        f"- Process/audit leaks: {', '.join(candidate['metrics'].get('appendix_process_leaks', [])) or 'none'}",
+        f"- Body process/audit leaks: {', '.join(candidate['metrics'].get('process_leaks', [])) or 'none'}",
+    ]
+    lines += [
+        "",
+        "## Rhetorical Template Signals",
+        "",
+        f"- Contrastive templates (`不是/并非...而是/才...`): {candidate['metrics'].get('contrastive_template_count', 0)}",
+        f"- Paragraphs opening with a contrastive template: {candidate['metrics'].get('contrastive_opening_count', 0)}",
+        f"- Repeated opening fragments: {candidate['metrics'].get('repeated_openings', 0)}",
+        f"- Model generalization detected: {candidate['metrics'].get('generalization_detected', False)}",
+    ]
     comparison = report.get("reference_comparison", {})
     if comparison:
         lines += ["", "## Reference Comparison", "", "| Metric | Candidate | Reference mean | Ratio |", "|---|---:|---:|---:|"]

@@ -9,11 +9,31 @@ import re
 from pathlib import Path
 from typing import Any, Callable
 
-from common import load_json, read_text, utc_now, write_json_atomic
+from common import load_json, read_text, sha256_file, utc_now, write_json_atomic
 from figure_style import audit_root as audit_figure_style
 
 
 PLACEHOLDER_RE = re.compile(r"\b(?:TODO|TBD|FIXME)\b|\[(?:VERIFY|待核实|需补充文献)\]", re.IGNORECASE)
+CITATION_RE = re.compile(r"\\[A-Za-z]*cite[A-Za-z]*\*?(?:\s*\[[^\]]*\])*\s*\{")
+EMPHASIS_RE = re.compile(r"\\(?:textbf|bfseries|mathbf|bm)\s*(?:\{[^{}]{1,300}\}|(?=[\s}\\]))")
+ABSTRACT_NUMBER_EMPHASIS_RE = re.compile(r"\\textbf\s*\{[^{}]*\d")
+ABSTRACT_FORMULA_EMPHASIS_RE = re.compile(r"\\(?:mathbf|bm)\s*\{")
+EMPHASIS_PROHIBITION_RE = re.compile(
+    r"(?:摘要|全文|正文|论文|emphasis|bold)[^。；.\n]{0,80}"
+    r"(?:不得|禁止|不能|不允许|不要|prohibited|forbidden|not permitted)[^。；.\n]{0,50}"
+    r"(?:加粗|粗体|强调|bold|emphasis)",
+    re.IGNORECASE,
+)
+EMPHASIS_ROLE_PATTERNS = (
+    ("evaluation", re.compile(r"evaluat|limitation|generaliz|conclusion|评价|局限|推广|结论", re.I)),
+    ("validation", re.compile(r"validat|sensitiv|robust|audit|检验|验证|敏感|稳健|审计", re.I)),
+    ("assumptions", re.compile(r"assumption|simplification|假设", re.I)),
+    ("model", re.compile(r"model|equation|constraint|formulation|模型|方程|公式|约束", re.I)),
+    ("results", re.compile(r"result|solution|analysis|mechanism|question|结果|求解|分析|机制|问题|\bq[1-9]\b", re.I)),
+)
+SECTION_HEADING_RE = re.compile(r"\\(?:section|chapter)\*?\s*\{([^{}]+)\}")
+FORCED_BREAK_RE = re.compile(r"\\(?:clearpage|newpage|pagebreak)\b")
+TOC_RE = re.compile(r"\\tableofcontents\b")
 
 
 def _exists(path: Path) -> tuple[bool, str]:
@@ -297,6 +317,245 @@ def _fresh(path: Path, dependencies: list[Path]) -> bool:
     return path.stat().st_mtime >= max(item.stat().st_mtime for item in existing)
 
 
+def _paper_has_citations(paper_dir: Path) -> bool:
+    sources = [paper_dir / "main.tex", *list((paper_dir / "sections").glob("*.tex"))]
+    paper_text = "\n".join(read_text(path) for path in sources if path.is_file())
+    return bool(CITATION_RE.search(paper_text))
+
+
+def _strip_tex_comments(text: str) -> str:
+    return "\n".join(re.sub(r"(?<!\\)%.*$", "", line) for line in text.splitlines())
+
+
+def _emphasis_role(path: Path, text: str) -> str | None:
+    heading = SECTION_HEADING_RE.search(text)
+    identity = f"{path.stem} {heading.group(1) if heading else ''}"
+    for role, pattern in EMPHASIS_ROLE_PATTERNS:
+        if pattern.search(identity):
+            return role
+    return None
+
+
+def _paper_emphasis_state(root: Path) -> dict[str, Any]:
+    paper_dir = root / "paper"
+    candidates = [
+        paper_dir / "sections" / "abstract.tex",
+        paper_dir / "abstract.tex",
+        paper_dir / "main.tex",
+    ]
+    abstract_path = None
+    abstract_text = ""
+    for path in candidates:
+        if not path.is_file():
+            continue
+        text = read_text(path)
+        if (
+            path.stem.lower() == "abstract"
+            or re.search(r"摘(?:\s|~|\\[A-Za-z]+\s*)*要", text)
+            or re.search(r"\\begin\s*\{abstract\}", text)
+        ):
+            abstract_path = path
+            abstract_text = text
+            break
+    source_paths = [
+        path
+        for path in [paper_dir / "main.tex", *sorted((paper_dir / "sections").glob("*.tex"))]
+        if path.is_file()
+    ]
+    raw_source_texts = {path: read_text(path) for path in source_paths}
+    source_texts = {path: _strip_tex_comments(text) for path, text in raw_source_texts.items()}
+    all_source_text = "\n".join(source_texts.values())
+    all_raw_source_text = "\n".join(raw_source_texts.values())
+    emphasized = bool(ABSTRACT_NUMBER_EMPHASIS_RE.search(abstract_text) or ABSTRACT_FORMULA_EMPHASIS_RE.search(abstract_text))
+    requirements_text = json.dumps(
+        load_json(root / "analysis" / "COMPETITION_REQUIREMENTS.json"), ensure_ascii=False
+    )
+    prohibited = bool(
+        "% paper-emphasis: prohibited" in all_raw_source_text.lower()
+        or "% abstract-emphasis: prohibited" in all_raw_source_text.lower()
+        or re.search(r'"(?:paper_emphasis|abstract_emphasis)"\s*:\s*"prohibited"', requirements_text, re.IGNORECASE)
+        or EMPHASIS_PROHIBITION_RE.search(requirements_text)
+    )
+
+    body_paths: list[Path] = []
+    present_roles: set[str] = set()
+    emphasized_body_paths: list[Path] = []
+    emphasized_roles: set[str] = set()
+    for path, text in source_texts.items():
+        if path == abstract_path:
+            continue
+        role = _emphasis_role(path, text)
+        if role is None:
+            continue
+        body_paths.append(path)
+        present_roles.add(role)
+        if EMPHASIS_RE.search(text):
+            emphasized_body_paths.append(path)
+            emphasized_roles.add(role)
+
+    return {
+        "abstract_path": abstract_path,
+        "abstract_emphasized": emphasized,
+        "prohibited": prohibited,
+        "body_roles_present": sorted(present_roles),
+        "body_roles_emphasized": sorted(emphasized_roles),
+        "body_paths": [str(path) for path in body_paths],
+        "emphasized_body_paths": [str(path) for path in emphasized_body_paths],
+    }
+
+
+def _table_of_contents_policy(root: Path) -> tuple[str, dict[str, Any] | None]:
+    data = load_json(root / "analysis" / "COMPETITION_REQUIREMENTS.json")
+    if not isinstance(data, dict):
+        return "unspecified", None
+    for item in data.get("requirements", []):
+        if not isinstance(item, dict):
+            continue
+        if item.get("field") != "table_of_contents" or item.get("status") != "confirmed":
+            continue
+        note = str(item.get("note", "")).lower()
+        if any(token in note for token in ("forbid", "prohibit", "禁止", "不得")):
+            return "prohibited", item
+        if any(token in note for token in ("require", "mandatory", "必须", "要求")):
+            return "required", item
+    return "unspecified", None
+
+
+def _layout_policy_checks(root: Path) -> list[dict[str, Any]]:
+    checks: list[dict[str, Any]] = []
+    main_tex = root / "paper" / "main.tex"
+    if not main_tex.is_file():
+        return checks
+    raw = _strip_tex_comments(read_text(main_tex))
+    sections = list((root / "paper" / "sections").glob("*.tex"))
+    toc_present = bool(TOC_RE.search(raw))
+    toc_policy, toc_rule = _table_of_contents_policy(root)
+    toc_passed = (
+        toc_policy == "required" and toc_present
+        or toc_policy == "prohibited" and not toc_present
+        or toc_policy == "unspecified" and not toc_present
+    )
+    checks.append(
+        {
+            "name": "table of contents follows supplied rules",
+            "passed": toc_passed,
+            "path": str(main_tex),
+            "detail": {
+                "detected": toc_present,
+                "policy": toc_policy,
+                "evidence": toc_rule.get("evidence") if isinstance(toc_rule, dict) else None,
+                "default": "omit unless explicitly required",
+            },
+        }
+    )
+
+    start_match = re.search(r"\\pagenumbering\s*\{\s*arabic\s*\}", raw)
+    end_match = re.search(
+        r"\\(?:bibliography|printbibliography|begin\s*\{thebibliography\})|\\section\*?\s*\{参考文献\}",
+        raw,
+    )
+    body_start = start_match.end() if start_match else 0
+    abstract_end = re.search(r"\\end\s*\{\s*abstract\s*\}", raw[start_match.end() if start_match else 0 :], re.I)
+    if abstract_end:
+        abstract_absolute_end = (start_match.end() if start_match else 0) + abstract_end.end()
+        first_body_break = FORCED_BREAK_RE.search(raw, abstract_absolute_end)
+        body_start = first_body_break.end() if first_body_break else abstract_absolute_end
+    body_raw = raw[body_start : end_match.start() if end_match else len(raw)]
+    body_source_texts = [_strip_tex_comments(body_raw)]
+    for input_match in re.finditer(r"\\(?:input|include)\s*\{\s*([^{}]+?)\s*\}", body_raw):
+        relative = input_match.group(1).strip()
+        candidate = root / "paper" / relative
+        if not candidate.suffix:
+            candidate = candidate.with_suffix(".tex")
+        if candidate.is_file():
+            body_source_texts.append(_strip_tex_comments(read_text(candidate)))
+    body_text = "\n".join(body_source_texts)
+    break_count = len(FORCED_BREAK_RE.findall(body_text))
+    requirements = load_json(root / "analysis" / "COMPETITION_REQUIREMENTS.json")
+    page_break_required = False
+    if isinstance(requirements, dict):
+        for item in requirements.get("requirements", []):
+            if not isinstance(item, dict) or item.get("status") != "confirmed":
+                continue
+            if item.get("field") in {"page_breaks", "chapter_page_breaks", "body_page_layout"}:
+                note = str(item.get("note", "")).lower()
+                if any(token in note for token in ("require", "mandatory", "必须", "要求")):
+                    page_break_required = True
+                    break
+    max_breaks = 16 if page_break_required else 1
+    checks.append(
+        {
+            "name": "body uses continuous layout without page padding",
+            "passed": break_count <= max_breaks,
+            "path": str(main_tex),
+            "detail": {
+                "forced_body_breaks": break_count,
+                "allowed_without_rule": max_breaks,
+                "policy": "explicit template breaks" if page_break_required else "continuous body",
+                "note": "One break may separate the body from references; extra breaks must not be used to fill pages.",
+            },
+        }
+    )
+    return checks
+
+
+def _format_authority_state(root: Path) -> tuple[bool, dict[str, Any]]:
+    """Return whether the user has confirmed layout authority with real evidence."""
+    authority_path = root / "analysis" / "FORMAT_AUTHORITY.json"
+    authority = load_json(authority_path)
+    confirmed = (
+        isinstance(authority, dict)
+        and authority.get("status") == "confirmed"
+        and authority.get("confirmed_by") == "user"
+    )
+    evidence_ok = False
+    evidence_detail: dict[str, Any] = {
+        "user_response": False,
+        "template_file": False,
+        "committee_rule_files": [],
+    }
+    if isinstance(authority, dict):
+        user_response = str(authority.get("user_response", "")).strip()
+        template = authority.get("template")
+        template_ok = False
+        template_path_value = (
+            template.get("path") if isinstance(template, dict) else template if isinstance(template, str) else None
+        )
+        if template_path_value:
+            template_path = root / str(template_path_value)
+            template_ok = template_path.is_file() and template_path.stat().st_size > 0
+        rules = authority.get("committee_rules", [])
+        rule_paths: list[str] = []
+        if isinstance(rules, list):
+            for item in rules:
+                rule_path_value = (
+                    item.get("path") if isinstance(item, dict) else item if isinstance(item, str) else None
+                )
+                if rule_path_value:
+                    candidate = root / str(rule_path_value)
+                    if candidate.is_file() and candidate.stat().st_size > 0:
+                        rule_paths.append(str(rule_path_value))
+        evidence_ok = bool(user_response or template_ok or rule_paths)
+        evidence_detail = {
+            "user_response": bool(user_response),
+            "template_file": template_ok,
+            "committee_rule_files": rule_paths,
+        }
+    detail = {
+        "status": authority.get("status") if isinstance(authority, dict) else None,
+        "confirmed_by": authority.get("confirmed_by") if isinstance(authority, dict) else None,
+        "evidence": evidence_detail,
+        "confirmed_by_user": confirmed,
+        "has_user_evidence": evidence_ok,
+        "required": (
+            "The user must answer the layout/format questions or supply a current "
+            "template or organizer rules before writing or compilation. The assistant "
+            "must not confirm format authority on the user's behalf."
+        ),
+    }
+    return confirmed and evidence_ok, detail
+
+
 def _check_writing(root: Path, allow_no_literature: bool) -> list[dict[str, Any]]:
     checks: list[dict[str, Any]] = []
     paper_dir = root / "paper"
@@ -311,6 +570,17 @@ def _check_writing(root: Path, allow_no_literature: bool) -> list[dict[str, Any]
         }
     )
 
+    authority_path = root / "analysis" / "FORMAT_AUTHORITY.json"
+    authority_ok, authority_detail = _format_authority_state(root)
+    checks.append(
+        {
+            "name": "user-confirmed format authority exists before writing",
+            "passed": authority_ok,
+            "path": str(authority_path),
+            "detail": authority_detail,
+        }
+    )
+
     paper_text = "\n".join(read_text(path) for path in [main_tex, *sections] if path.is_file())
     placeholders = sorted(set(match.group(0) for match in PLACEHOLDER_RE.finditer(paper_text)))
     checks.append(
@@ -321,33 +591,100 @@ def _check_writing(root: Path, allow_no_literature: bool) -> list[dict[str, Any]
         }
     )
 
-    has_citation = bool(re.search(r"\\[A-Za-z]*cite[A-Za-z]*\*?(?:\s*\[[^\]]*\])*\s*\{", paper_text))
+    checks.extend(_layout_policy_checks(root))
+
+    emphasis = _paper_emphasis_state(root)
+    abstract_path = emphasis["abstract_path"]
+    if abstract_path is not None:
+        if emphasis["prohibited"]:
+            checks.append(
+                {
+                    "name": "paper emphasis follows the supplied prohibition",
+                    "passed": True,
+                    "status": "not_applicable",
+                    "detail": "Supplied rules or a source marker prohibit paper and abstract emphasis.",
+                }
+            )
+        else:
+            checks.append(
+                {
+                    "name": "abstract highlights a decisive result or key formula",
+                    "passed": emphasis["abstract_emphasized"],
+                    "path": str(abstract_path),
+                    "detail": "Expected restrained emphasis such as \\textbf{123.45} or a key \\mathbf/\\bm formula unless prohibited.",
+                }
+            )
+            roles_present = set(emphasis["body_roles_present"])
+            roles_emphasized = set(emphasis["body_roles_emphasized"])
+            missing_roles = sorted(roles_present - roles_emphasized)
+            checks.append(
+                {
+                    "name": "paper body emphasis marks decisive evidence",
+                    "passed": bool(emphasis["emphasized_body_paths"]),
+                    "detail": {
+                        "roles_present": sorted(roles_present),
+                        "roles_emphasized": sorted(roles_emphasized),
+                        "files": emphasis["emphasized_body_paths"],
+                    },
+                }
+            )
+            checks.append(
+                {
+                    "name": "paper emphasis covers every substantive argument role",
+                    "passed": not missing_roles,
+                    "detail": {
+                        "roles_present": sorted(roles_present),
+                        "roles_emphasized": sorted(roles_emphasized),
+                        "missing_roles": missing_roles,
+                    },
+                }
+            )
+
+    has_citation = _paper_has_citations(paper_dir)
     bib_path = paper_dir / "references.bib"
     audit_path = root / "references" / "LITERATURE_AUDIT.json"
     audit = load_json(audit_path)
     literature_ok = isinstance(audit, dict) and audit.get("passed") is True
-    references_required = has_citation and not allow_no_literature
-    checks.append(
-        {
-            "name": "referenced paper has BibTeX source",
-            "passed": (bib_path.is_file() or not references_required),
-            "path": str(bib_path),
-        }
-    )
-    checks.append(
-        {
-            "name": "strict literature audit passed",
-            "passed": literature_ok or not references_required,
-            "path": str(audit_path),
-        }
-    )
-    if references_required and literature_ok:
-        mode = audit.get("mode", {}) if isinstance(audit.get("mode"), dict) else {}
+    if has_citation:
         checks.append(
             {
-                "name": "literature audit used strict mode",
-                "passed": mode.get("strict") is True and mode.get("online") == "required",
-                "detail": mode,
+                "name": "referenced paper has BibTeX source",
+                "passed": bib_path.is_file(),
+                "path": str(bib_path),
+            }
+        )
+        checks.append(
+            {
+                "name": "strict literature audit passed",
+                "passed": literature_ok,
+                "path": str(audit_path),
+            }
+        )
+        if literature_ok:
+            mode = audit.get("mode", {}) if isinstance(audit.get("mode"), dict) else {}
+            checks.append(
+                {
+                    "name": "literature audit used strict mode",
+                    "passed": mode.get("strict") is True and mode.get("online") == "required",
+                    "detail": mode,
+                }
+            )
+    elif allow_no_literature:
+        checks.append(
+            {
+                "name": "literature verification not applicable (no cited sources)",
+                "passed": True,
+                "status": "not_applicable",
+                "detail": "No manuscript citation keys were found; no literature existence claim is made.",
+            }
+        )
+    else:
+        checks.append(
+            {
+                "name": "literature verification declaration is explicit",
+                "passed": False,
+                "status": "failed",
+                "detail": "No citation keys were found. Rerun with --allow-no-literature to record not-applicable status.",
             }
         )
     return checks
@@ -355,6 +692,16 @@ def _check_writing(root: Path, allow_no_literature: bool) -> list[dict[str, Any]
 
 def _check_compile(root: Path, allow_no_literature: bool) -> list[dict[str, Any]]:
     checks: list[dict[str, Any]] = []
+    authority_path = root / "analysis" / "FORMAT_AUTHORITY.json"
+    authority_confirmed, authority_detail = _format_authority_state(root)
+    checks.append(
+        {
+            "name": "format authority is user-confirmed before compilation",
+            "passed": authority_confirmed,
+            "path": str(authority_path),
+            "detail": authority_detail,
+        }
+    )
     pdf_path = root / "paper" / "main.pdf"
     pdf_ok = pdf_path.is_file() and pdf_path.stat().st_size > 8
     if pdf_ok:
@@ -386,14 +733,34 @@ def _check_compile(root: Path, allow_no_literature: bool) -> list[dict[str, Any]
     audit_path = root / "references" / "LITERATURE_AUDIT.json"
     audit = load_json(audit_path)
     literature_ok = isinstance(audit, dict) and audit.get("passed") is True
-    checks.append(
-        {
-            "name": "final literature audit passed",
-            "passed": literature_ok or allow_no_literature,
-            "path": str(audit_path),
-        }
-    )
-    if literature_ok:
+    has_citation = _paper_has_citations(root / "paper")
+    if has_citation:
+        checks.append(
+            {
+                "name": "final literature audit passed",
+                "passed": literature_ok,
+                "path": str(audit_path),
+            }
+        )
+    elif allow_no_literature:
+        checks.append(
+            {
+                "name": "final literature verification not applicable (no cited sources)",
+                "passed": True,
+                "status": "not_applicable",
+                "detail": "No manuscript citation keys were found; the empty literature audit is not treated as a pass.",
+            }
+        )
+    else:
+        checks.append(
+            {
+                "name": "final literature declaration is explicit",
+                "passed": False,
+                "status": "failed",
+                "detail": "No citation keys were found. Rerun with --allow-no-literature to record not-applicable status.",
+            }
+        )
+    if has_citation and literature_ok:
         ledger = root / "references" / "literature.jsonl"
         bib = root / "paper" / "references.bib"
         checks.append(
@@ -403,6 +770,139 @@ def _check_compile(root: Path, allow_no_literature: bool) -> list[dict[str, Any]
                 "path": str(audit_path),
             }
         )
+    return checks
+
+
+def _check_similarity(root: Path) -> list[dict[str, Any]]:
+    checks: list[dict[str, Any]] = []
+    report_path = root / "references" / "SIMILARITY_AUDIT.json"
+    audit = load_json(report_path)
+    audit_ok = isinstance(audit, dict) and audit.get("kind") == "local_text_similarity_screening"
+    checks.append({"name": "local similarity audit exists", "passed": audit_ok, "path": str(report_path)})
+    if not audit_ok:
+        return checks
+
+    local_ok = (
+        audit.get("local_only") is True
+        and audit.get("network_access") is False
+        and audit.get("external_service_called") is False
+    )
+    checks.append(
+        {
+            "name": "similarity audit is local-only and called no external service",
+            "passed": local_ok,
+            "detail": {
+                "local_only": audit.get("local_only"),
+                "network_access": audit.get("network_access"),
+                "external_service_called": audit.get("external_service_called"),
+            },
+        }
+    )
+
+    threshold = audit.get("threshold_percent")
+    threshold_ok = (
+        audit.get("threshold_source") == "user_specified"
+        and audit.get("threshold_explicit") is True
+        and isinstance(threshold, (int, float))
+        and not isinstance(threshold, bool)
+        and 0 <= float(threshold) <= 100
+    )
+    checks.append(
+        {
+            "name": "similarity threshold was explicitly supplied by the user",
+            "passed": threshold_ok,
+            "detail": {"threshold_percent": threshold, "threshold_source": audit.get("threshold_source")},
+        }
+    )
+
+    metrics = audit.get("metrics")
+    metrics = metrics if isinstance(metrics, dict) else {}
+    external = metrics.get("external_similarity_percent")
+    max_source = metrics.get("max_source_similarity_percent")
+    metrics_ok = all(
+        isinstance(value, (int, float)) and not isinstance(value, bool)
+        for value in (external, max_source)
+    )
+    checks.append(
+        {
+            "name": "similarity metrics are present",
+            "passed": metrics_ok,
+            "detail": metrics,
+        }
+    )
+    within_threshold = (
+        metrics_ok
+        and threshold_ok
+        and float(external) <= float(threshold)
+        and float(max_source) <= float(threshold)
+    )
+    checks.append(
+        {
+            "name": "external and single-source similarity are within the user threshold",
+            "passed": within_threshold,
+            "detail": {
+                "external_similarity_percent": external,
+                "max_source_similarity_percent": max_source,
+                "threshold_percent": threshold,
+            },
+        }
+    )
+    checks.append(
+        {
+            "name": "similarity audit reports passed",
+            "passed": audit.get("passed") is True and within_threshold and local_ok and threshold_ok,
+            "path": str(report_path),
+        }
+    )
+
+    pdf_path = root / "paper" / "main.pdf"
+    candidate_value = str(audit.get("candidate", ""))
+    candidate_path = Path(candidate_value).resolve() if candidate_value else None
+    candidate_matches = bool(candidate_path and pdf_path.is_file() and candidate_path == pdf_path.resolve())
+    checks.append(
+        {
+            "name": "similarity candidate is the final PDF",
+            "passed": candidate_matches,
+            "detail": {"candidate": candidate_value, "final_pdf": str(pdf_path)},
+        }
+    )
+    inventory = audit.get("candidate_inventory", [])
+    inventory_rows = inventory if isinstance(inventory, list) else []
+    pdf_sha = sha256_file(pdf_path) if pdf_path.is_file() else ""
+    hash_matches = any(
+        isinstance(row, dict) and str(row.get("sha256", "")) == pdf_sha and pdf_sha
+        for row in inventory_rows
+    )
+    checks.append(
+        {
+            "name": "similarity audit hash matches the final PDF",
+            "passed": hash_matches,
+            "detail": pdf_sha,
+        }
+    )
+    checks.append(
+        {
+            "name": "similarity audit is newer than the final PDF",
+            "passed": _fresh(report_path, [pdf_path]),
+            "path": str(report_path),
+        }
+    )
+    limitations = audit.get("limitations", [])
+    checks.append(
+        {
+            "name": "similarity audit states local-corpus limitations",
+            "passed": isinstance(limitations, list) and bool(limitations),
+            "detail": limitations,
+        }
+    )
+    unreadable = audit.get("unreadable_reference_files")
+    checks.append(
+        {
+            "name": "all local reference files yielded screenable text",
+            "passed": isinstance(unreadable, list) and not unreadable,
+            "detail": unreadable,
+        }
+    )
     return checks
 
 
@@ -430,6 +930,8 @@ def run_stage(
         return _check_writing(root, allow_no_literature)
     if stage == "compile":
         return _check_compile(root, allow_no_literature)
+    if stage == "similarity":
+        return _check_similarity(root)
     raise ValueError(f"unknown stage: {stage}")
 
 
@@ -439,7 +941,7 @@ def main() -> int:
     parser.add_argument(
         "--stage",
         required=True,
-        choices=["intake", "analysis", "modeling", "implementation", "figures", "writing", "compile", "all"],
+        choices=["intake", "analysis", "modeling", "implementation", "figures", "writing", "compile", "similarity", "all"],
     )
     parser.add_argument("--allow-no-figures", action="store_true")
     parser.add_argument("--allow-no-literature", action="store_true")
@@ -447,7 +949,7 @@ def main() -> int:
     root = args.root.resolve()
 
     stages = (
-        ["intake", "analysis", "modeling", "implementation", "figures", "writing", "compile"]
+        ["intake", "analysis", "modeling", "implementation", "figures", "writing", "compile", "similarity"]
         if args.stage == "all"
         else [args.stage]
     )
@@ -463,6 +965,8 @@ def main() -> int:
             all_checks.append(check)
 
     failed = [check for check in all_checks if not check.get("passed")]
+    not_applicable = [check for check in all_checks if check.get("status") == "not_applicable"]
+    passed = [check for check in all_checks if check.get("passed") and check.get("status") != "not_applicable"]
     report = {
         "schema_version": 1,
         "generated_at": utc_now(),
@@ -471,7 +975,8 @@ def main() -> int:
         "passed": not failed,
         "summary": {
             "checks": len(all_checks),
-            "passed": len(all_checks) - len(failed),
+            "passed": len(passed),
+            "not_applicable": len(not_applicable),
             "failed": len(failed),
         },
         "checks": all_checks,
@@ -480,7 +985,8 @@ def main() -> int:
     write_json_atomic(report_path, report)
     print(
         f"workflow_check[{args.stage}]: {'PASS' if report['passed'] else 'FAIL'} "
-        f"({report['summary']['passed']}/{report['summary']['checks']} checks)"
+        f"({report['summary']['passed']} passed, {report['summary']['not_applicable']} not applicable, "
+        f"{report['summary']['failed']} failed / {report['summary']['checks']} checks)"
     )
     for check in failed:
         print(f"  FAIL [{check['stage']}] {check['name']}: {check.get('path') or check.get('detail') or ''}")

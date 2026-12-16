@@ -15,7 +15,7 @@ check but does not judge prose quality.
 - stage status: `pending`, `in_progress`, `passed`, `blocked`;
 - template and tool choices;
 - path overrides for non-standard workspaces;
-- the last workflow and literature-audit receipts.
+- the last workflow, literature-audit, and local-similarity-audit receipts.
 
 Never mark a stage passed from memory. Update it only after its required evidence
 exists.
@@ -40,6 +40,40 @@ exists.
 
 For transformed or OCR sources, record both the original and extracted file.
 Raw values and units must come from the source, not from a later summary.
+
+## Format Authority
+
+`analysis/FORMAT_AUTHORITY.json` is the hard gate between evidence work and
+paper production. It starts as `blocked` and may become `confirmed` only when
+the user supplies real format evidence. The assistant must not confirm it on the
+user's behalf.
+
+```json
+{
+  "schema_version": 1,
+  "status": "confirmed",
+  "confirmed_by": "user",
+  "user_response": "User's answer to the concrete layout and format questions.",
+  "template": {"path": "inputs/current-template.tex"},
+  "committee_rules": [{"path": "inputs/current-rules.pdf"}],
+  "confirmed_fields": ["page_geometry", "fonts", "table_of_contents"],
+  "unresolved_fields": ["page_limit"],
+  "notes": "Unresolved fields remain warnings, not invented rules."
+}
+```
+
+Rules:
+
+- `confirmed_by` must be exactly `user`.
+- At least one evidence source must be non-empty: `user_response`, a current
+  template file, or an organizer-rule file.
+- A bare `status: confirmed` flag is invalid.
+- While blocked, analysis, modeling, implementation, evidence computation,
+  literature verification, and competition-isolated corpus learning may proceed.
+- While blocked, manuscript drafting, final figure/table layout, PDF compilation,
+  and submission-layout claims are forbidden.
+- Benchmark papers are never a format authority. They may inform expression,
+  reasoning logic, problem formulation, and argument structure only.
 
 ## Stage Artifacts
 
@@ -77,6 +111,7 @@ Raw values and units must come from the source, not from a later summary.
 - `paper/references.bib` when references are used
 - `references/literature.jsonl`
 - `references/LITERATURE_AUDIT.json`
+- `references/SIMILARITY_AUDIT.json` after the final PDF exists
 - `paper/main.pdf`
 - `paper/COMPILE_REPORT.md`
 
@@ -186,6 +221,37 @@ it as an assumption in the model.
   ]
 }
 ```
+
+### Similarity audit
+
+```json
+{
+  "schema_version": 1,
+  "kind": "local_text_similarity_screening",
+  "local_only": true,
+  "network_access": false,
+  "external_service_called": false,
+  "threshold_percent": null,
+  "threshold_source": "user_specified",
+  "threshold_explicit": true,
+  "candidate": "paper/main.pdf",
+  "reference_corpus": "references/local-corpus",
+  "metrics": {
+    "external_similarity_percent": 0,
+    "max_source_similarity_percent": 0,
+    "internal_duplication_percent": 0
+  },
+  "candidate_inventory": [],
+  "reference_inventory": [],
+  "limitations": [],
+  "passed": true
+}
+```
+
+The null threshold is unresolved, not a default. Every real report must store the
+numeric value explicitly supplied by the user, and the workflow gate rejects a
+missing or null threshold. No field may authorize an external service call;
+`local_only` must remain true.
 
 ## Path Overrides
 

@@ -72,6 +72,12 @@ Choose the visual form from the analytical task:
 Use multi-panel figures when the panels form one argument. Avoid unrelated
 figures joined only to increase count.
 
+For a multi-question modeling paper, consider one overall technical-route figure
+near the problem analysis. It should expose the dependency chain and information
+flow across data audit, assumptions, model construction, solution, settlement,
+validation, and counterfactuals. A decorative icon strip is not a technical-route
+figure because it does not carry state, constraint, or decision relationships.
+
 ## Quality Checks
 
 Check:

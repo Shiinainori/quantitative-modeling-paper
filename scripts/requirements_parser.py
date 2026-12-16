@@ -355,16 +355,32 @@ def extract(source: SourceText) -> tuple[list[dict[str, Any]], list[str]]:
                 }
             )
 
-    if re.search(r"(?:不要|不设|无需)\s*目录", text):
+    toc_prohibition = re.search(r"(?:不要|不设|无需|不得|不能|禁止)\s*(?:设置|添加|包含|附有)?\s*目录", text)
+    if toc_prohibition:
         requirements.append(
             {
                 "field": "table_of_contents",
                 "status": "confirmed",
-                "evidence": [re.search(r".{0,20}(?:不要|不设|无需)\s*目录.{0,20}", text).group(0)],
+                "evidence": [toc_prohibition.group(0)],
                 "source": str(source.path),
                 "note": "The supplied rules forbid a table of contents.",
             }
         )
+    else:
+        toc_requirement = re.search(
+            r"(?<!不)(?:须|需|应|必须|应当)[^。；\n]{0,12}(?:包含|附有|设置|提供)[^。；\n]{0,6}目录",
+            text,
+        )
+        if toc_requirement:
+            requirements.append(
+                {
+                    "field": "table_of_contents",
+                    "status": "confirmed",
+                    "evidence": [toc_requirement.group(0)],
+                    "source": str(source.path),
+                    "note": "The supplied rules require a table of contents.",
+                }
+            )
 
     if re.search(r"附录(?:内容)?.{0,20}页数不限", text):
         requirements.append(

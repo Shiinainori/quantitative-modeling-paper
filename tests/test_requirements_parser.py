@@ -82,6 +82,22 @@ class RequirementsParserTests(unittest.TestCase):
         self.assertEqual(page_rule["source_class"], "official_current")
         self.assertTrue(any(item["field"] == "printed_body_start_page" for item in result["requirements"]))
 
+    def test_explicit_table_of_contents_requirement_is_distinguished_from_silence(self):
+        with tempfile.TemporaryDirectory() as temp:
+            required_path = Path(temp) / "required.md"
+            required_path.write_text("论文必须包含目录，并在正文前单独列出。", encoding="utf-8")
+            required = merge_sources([load_source(required_path)])
+            required_rule = next(
+                item for item in required["requirements"] if item["field"] == "table_of_contents"
+            )
+            self.assertEqual(required_rule["status"], "confirmed")
+            self.assertIn("require", required_rule["note"])
+
+            silent_path = Path(temp) / "silent.md"
+            silent_path.write_text("论文正文不超过30页，提交PDF。", encoding="utf-8")
+            silent = merge_sources([load_source(silent_path)])
+            self.assertFalse(any(item["field"] == "table_of_contents" for item in silent["requirements"]))
+
 
 if __name__ == "__main__":
     unittest.main()

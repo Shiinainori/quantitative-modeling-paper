@@ -11,7 +11,9 @@ from common import utc_now, write_json_atomic
 from figure_style import DEFAULT_STYLE
 
 
-SKILL_NAME = "quantitative-modeling-paper-v0-5"
+SKILL_NAME = "quantitative-modeling-paper-v0-7-1"
+
+
 DIRECTORIES = (
     "inputs",
     "analysis",
@@ -66,6 +68,7 @@ def main() -> int:
                 "figures": "pending",
                 "writing": "pending",
                 "compilation": "pending",
+                "similarity": "pending",
             },
             "tools": {},
             "receipts": {},
@@ -140,6 +143,48 @@ def main() -> int:
             "unresolved": [],
             "warnings": [],
         },
+        "analysis/FORMAT_AUTHORITY.json": {
+            "schema_version": 1,
+            "status": "blocked",
+            "confirmed_by": None,
+            "user_response": "",
+            "template": None,
+            "committee_rules": [],
+            "confirmed_fields": [],
+            "unresolved_fields": [
+                "page_geometry",
+                "fonts",
+                "margins",
+                "heading_hierarchy",
+                "table_of_contents",
+                "page_breaks",
+                "page_limit",
+                "anonymity",
+                "submission_format",
+                "emphasis_policy",
+                "figure_and_table_layout",
+            ],
+            "policy": (
+                "Layout and format rules must come from the user's current template or "
+                "organizer rules. The assistant must not confirm format authority on the "
+                "user's behalf, and benchmark papers are never a layout authority."
+            ),
+            "allowed_while_blocked": [
+                "problem_analysis",
+                "modeling",
+                "implementation",
+                "evidence_figures",
+                "literature_verification",
+                "benchmark_learning",
+            ],
+            "blocked_while_blocked": [
+                "paper_writing",
+                "final_figure_and_table_layout",
+                "pdf_compilation",
+                "submission_layout_review",
+            ],
+            "notes": "Writing and compilation remain blocked until the user answers the format questions or supplies the current template and organizer rules.",
+        },
     }
     for relative, value in seed_files.items():
         path = root / relative
@@ -154,11 +199,14 @@ def main() -> int:
             f"This workspace is managed by `{SKILL_NAME}`.\n\n"
             "Parse supplied rules with an explicit provenance class, classify the\n"
             "problem type, then generate and refine `PAPER_STRUCTURE_PLAN.md`.\n"
+            "Writing remains blocked until the user confirms\n"
+            "`analysis/FORMAT_AUTHORITY.json` by answering format questions or\n"
+            "supplying the current template and organizer rules.\n"
             "When a benchmark corpus is used, complete\n"
             "`BENCHMARK_TASK_MAP.md`, then complete `PAPER_ARGUMENT_PLAN.md` before\n"
             "writing. Record each cited claim in `references/CITATION_CLAIMS.jsonl`\n"
             "and every figure's argument role in `figures/FIGURES.json`.\n"
-            "Run workflow, literature, formulation, and paper-quality audits\n"
+            "Run workflow, literature, similarity, formulation, and paper-quality audits\n"
             "before treating any output as final.\n",
             encoding="utf-8",
             newline="\n",

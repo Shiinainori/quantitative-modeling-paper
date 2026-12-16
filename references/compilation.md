@@ -5,6 +5,14 @@
 Compile the current source with the template's actual engine and verify the final
 file, not an older PDF or a source-only approximation.
 
+## Format Authority Gate
+
+Do not compile a submission PDF until `analysis/FORMAT_AUTHORITY.json` is
+`confirmed` by the user. Valid confirmation requires a non-empty user answer or
+a non-empty current template or organizer-rule file; `confirmed_by` must be
+`user`. Missing confirmation blocks compilation and final-layout review even if
+the source tree already contains a PDF.
+
 ## Environment Detection
 
 Detect and record:
@@ -59,8 +67,17 @@ Check:
 - abstract matches the competition page rule;
 - anonymous information is absent when required;
 - page limit, TOC, appendices, and code listing follow the supplied rules;
+- no table of contents is present unless the supplied rules require one;
+- body sections use continuous layout unless the template requires chapter page
+  breaks;
+- no forced page breaks, enlarged spacing, oversized floats, or blank regions
+  are used merely to reach a body-page target;
+- the PDF has no unexplained half-empty pages, orphaned headings, or large
+  bottom whitespace caused by manual page breaks;
 - no known clipping, missing glyphs, or unreadable figures;
-- `literature_gate.py` strict audit passes.
+- `literature_gate.py` strict audit passes;
+- `plagiarism_check.py` local-only audit passes against the final PDF with the
+  user's explicit threshold.
 
 ## Compile Report
 
@@ -72,6 +89,7 @@ Write `paper/COMPILE_REPORT.md` with:
 - page count and output hash;
 - warnings and unavailable checks;
 - literature audit path;
+- similarity audit path, user threshold, and local-only status;
 - unresolved submission tasks that require a human.
 
 The PDF hash and page count must come from the same final file. If the PDF changes,
@@ -81,9 +99,15 @@ regenerate the report.
 
 The submission is not complete when:
 
+- the format authority is incomplete, not confirmed by the user, or backed only
+  by an AI-written status flag;
 - the PDF is missing or stale;
 - a citation is unverified;
 - a required figure is missing;
 - the document still contains placeholders;
 - the literature audit is unavailable or failed;
+- the local similarity audit is unavailable, failed, not bound to the final PDF,
+  or uses a threshold that was not explicitly supplied by the user;
+- any external plagiarism service was called or proposed as a substitute for the
+  required local-only gate;
 - a required competition rule was not checked.

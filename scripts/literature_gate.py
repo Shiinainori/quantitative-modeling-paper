@@ -35,7 +35,7 @@ from common import (
 
 
 USER_AGENT_ENV = "QUANTITATIVE_MODELING_PAPER_USER_AGENT"
-DEFAULT_USER_AGENT = "quantitative-modeling-paper/0.5.1 literature verification"
+DEFAULT_USER_AGENT = "quantitative-modeling-paper/0.7.0 literature verification"
 
 
 def configured_user_agent(value: str | None = None) -> str:

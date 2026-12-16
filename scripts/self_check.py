@@ -247,10 +247,10 @@ def main() -> int:
     for warning in result["warnings"]:
         print(f"  WARN: {warning}")
     try:
-        display_report = report_path.relative_to(root).as_posix()
+        displayed_report = report_path.relative_to(Path.cwd())
     except ValueError:
-        display_report = report_path.name
-    print(f"  report: {display_report}")
+        displayed_report = Path(report_path.name)
+    print(f"  report: {displayed_report}")
     return 0 if result["passed"] else 1
 
 

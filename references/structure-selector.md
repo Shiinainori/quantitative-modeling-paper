@@ -22,6 +22,13 @@ shorter or longer depending on the evidence the problem requires. A numeric body
 limit is binding only when it comes from the current supplied rules or a higher
 authority explicitly adopted by those rules.
 
+When the supplied cap is 30 body pages, treat roughly 27--30 pages as an advisory
+maturity band for a complex multi-question paper, provided the content earns the
+space. The lower edge is 90% of the cap and is not a rule. A 19--21 page body in
+this setting should trigger a check for compressed derivation, thin assumptions,
+missing counterfactuals, shallow mechanism interpretation, absent generalization,
+and result-only figures before accepting it as mature.
+
 ## Generic Problem Types
 
 Use `assets/PROBLEM_TYPE_CATALOG.json` as a starting classifier. It contains
@@ -59,6 +66,7 @@ Before drafting, create `PAPER_STRUCTURE_PLAN.md` with:
 - the claim each section must establish;
 - which figure/table supports it;
 - where the generalization boundary is stated.
+- where one overall technical-route figure shows how the questions connect.
 
 After compilation, run:
 

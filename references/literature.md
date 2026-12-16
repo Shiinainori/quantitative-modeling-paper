@@ -143,6 +143,18 @@ is the paper's own derivation.
 
 Only resolved, matched records may enter the final bibliography.
 
+## Zero-Citation Papers
+
+A paper may legitimately make no external publication claim. In that case run
+the workspace check with `--allow-no-literature` and record the literature gate
+as `not_applicable`, not as `passed`. The empty audit remains visible because it
+did not verify anything.
+
+The override is only a declaration about the absence of citation keys. If any
+`\cite` command appears, the paper must still provide BibTeX, verified ledger
+records, claim rows, and a passing strict audit. The override never waives a
+cited source.
+
 ## Why This Prevents Ghost References
 
 The model is forced to perform a lookup before using a source. The lookup leaves

@@ -3,6 +3,11 @@
 Complete this file only from locally cached, lawfully accessed benchmark records.
 Record source IDs rather than copied paragraphs or page images.
 
+Use one map per competition. Learn expression, reasoning logic, problem
+formulation, and argument structure. Do not transfer page geometry, fonts,
+margins, TOC, page breaks, whitespace, or figure/table placement; layout comes
+only from the user-confirmed current template or organizer rules.
+
 ## Corpus Coverage
 
 - Competition/year/problem:
@@ -14,9 +19,9 @@ Record source IDs rather than copied paragraphs or page images.
 
 ## Task Map
 
-| Source IDs | Task demand | Decision/criterion | Model increment | Abstract move | Assumption move | Validation/evidence | Weakness | Transferable operation |
-|---|---|---|---|---|---|---|---|---|
-|  |  |  |  |  |  |  |  |  |
+| Competition | Source IDs | Task demand | Decision/criterion | Model increment | Abstract move | Assumption move | Validation/evidence | Weakness | Transferable operation |
+|---|---|---|---|---|---|---|---|---|---|
+|  |  |  |  |  |  |  |  |  |  |
 
 ## Cross-Source Repeated Moves
 
@@ -45,3 +50,5 @@ Record source IDs rather than copied paragraphs or page images.
 - OCR/notes locations:
 - Confirmation that full pages were not placed in the writing context:
 - Copyright or reuse constraints:
+- Competition isolation confirmed:
+- Layout use recorded as forbidden:

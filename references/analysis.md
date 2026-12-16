@@ -21,6 +21,11 @@ Create `analysis/COMPETITION_REQUIREMENTS.json` and complete
 `PROBLEM_FORMULATION.md` using `references/problem-formulation.md`. Generic
 modeling conventions are fallbacks, not official requirements.
 
+Also create `analysis/FORMAT_AUTHORITY.json`. It remains `blocked` until the user
+answers the concrete format questions or supplies the current template or
+organizer rules. Analysis may proceed while it is blocked; manuscript drafting
+and PDF compilation may not.
+
 ## Procedure
 
 ### 1. Source map

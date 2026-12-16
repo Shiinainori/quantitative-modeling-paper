@@ -1,9 +1,9 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-13T15:15:54Z",
+  "generated_at": "2026-12-16T15:47:14Z",
   "skill_root": ".",
-  "skill_root_name": "quantitative-modeling-paper-v0-5",
-  "skill_name": "quantitative-modeling-paper-v0-5",
+  "skill_root_name": "quantitative-modeling-paper-v0-7-1",
+  "skill_name": "quantitative-modeling-paper-v0-7-1",
   "passed": true,
   "summary": {
     "checks": 12,
@@ -19,20 +19,20 @@
       "name": "frontmatter",
       "passed": true,
       "detail": {
-        "name": "quantitative-modeling-paper-v0-5",
-        "description": "Build, write, and audit an end-to-end quantitative modeling paper with source-ranked competition rules, portable self-checks, neutral configurable HTTP identity, a generic problem-type catalog, corpus-derived structure benchmarks, argument-role page auditing, semantic figure evidence checks, dynamic problem formulation, multi-paper rhetorical calibration, assumption rationale, abstract thesis development, evidence traceability, mechanism interpretation, sensitivity analysis, existence-and-claim verified literature, responsible benchmark learning, and PDF compliance checks. Use whenever the user asks for 数学建模、统计建模、数据分析竞赛、课程设计、科研复现、竞赛论文、建模报告、结果图表、论文质量改进、优秀论文学习、官方论文爬取分析、LaTeX 论文 or wants to continue, repair, or rewrite an existing modeling-paper workspace, even if they do not name this skill explicitly.",
+        "name": "quantitative-modeling-paper-v0-7-1",
+        "description": "Build, write, and audit an end-to-end quantitative modeling paper with source-ranked competition rules, portable self-checks, neutral configurable HTTP identity, a generic problem-type catalog, corpus-derived structure benchmarks, argument-role page auditing, whole-paper evidence emphasis, semantic figure evidence checks, dynamic problem formulation, multi-paper rhetorical calibration, assumption rationale, abstract thesis development, evidence traceability, mechanism interpretation, sensitivity analysis, existence-and-claim verified literature, responsible benchmark learning, local-only similarity screening with an explicit user threshold, and PDF compliance checks. Use whenever the user asks for 数学建模、统计建模、数据分析竞赛、课程设计、科研复现、竞赛论文、建模报告、结果图表、论文质量改进、优秀论文学习、官方论文爬取分析、LaTeX 论文 or wants to continue, repair, or rewrite an existing modeling-paper workspace, even if they do not name this skill explicitly.",
         "metadata": ""
       }
     },
     {
       "name": "skill directory matches frontmatter name",
       "passed": true,
-      "detail": "quantitative-modeling-paper-v0-5 / quantitative-modeling-paper-v0-5"
+      "detail": "quantitative-modeling-paper-v0-7-1 / quantitative-modeling-paper-v0-7-1"
     },
     {
       "name": "SKILL.md stays within progressive-disclosure budget",
       "passed": true,
-      "detail": "289 lines"
+      "detail": "437 lines"
     },
     {
       "name": "no legacy runtime bindings",
@@ -57,7 +57,7 @@
     {
       "name": "bundled scripts found",
       "passed": true,
-      "detail": 13
+      "detail": 14
     },
     {
       "name": "all scripts compile",

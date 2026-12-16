@@ -28,11 +28,13 @@ checks after changes to:
 - bibliography or literature ledger;
 - manuscript source;
 - final PDF.
+- local reference corpus or similarity threshold.
 
 ## Completion Matrix
 
 | Area | Required evidence |
 |---|---|
+| Format authority | user-confirmed `analysis/FORMAT_AUTHORITY.json` with a non-empty user answer or current template/organizer-rule file; `confirmed_by: user` |
 | Competition rules | source-classed requirements report, resolved scope, unresolved items |
 | Problem-type structure | catalog classification, role-based structure plan, authoritative PDF segment audit |
 | Problem formulation | question ladder, criterion, alternative, falsification, boundary |
@@ -42,7 +44,8 @@ checks after changes to:
 | Model | model report and model contract |
 | Code | run command, result artifacts, capability audit |
 | Figures | files, sources, argument roles, chart types, data mappings, print checks, render review |
-| Literature | verified ledger, raw hashes, strict audit |
+| Literature | verified ledger, raw hashes, strict audit; or explicit `not_applicable` status when the manuscript has zero citation keys |
+| Similarity | local-only report bound to final PDF, explicit user threshold, both external metrics checked, all corpus files screenable, limitations stated |
 | Paper | complete source, no placeholders |
 | Writing quality | quality audit score, no critical issues, human read-through |
 | Output | fresh PDF/document and compile report |
@@ -56,6 +59,8 @@ Report:
 - which checks were unavailable;
 - any unresolved limitation or required human action;
 - the exact strict literature-gate status.
+- the exact local-only similarity status, user threshold, external and
+  single-source metrics, and the fact that no external service was called.
 
 Never convert a skipped or unavailable check into a pass. Never claim that a
 reference exists unless the gate found a provider record.
@@ -64,6 +69,9 @@ reference exists unless the gate found a provider record.
 
 Set a paper to "complete" only after checking:
 
+- `analysis/FORMAT_AUTHORITY.json` is confirmed by the user, not by the
+  assistant, and has real evidence rather than a bare status flag; if it is
+  blocked, no manuscript or submission PDF may be reported as complete;
 - each question has a model increment or decisive criterion, not only results;
 - the paper’s section order follows the supplied competition/template or states a reasoned deviation;
 - the problem type was classified from the task contract rather than the problem letter;
@@ -79,7 +87,29 @@ Set a paper to "complete" only after checking:
 - a sensitivity or counterfactual supports the main conclusion;
 - limitations state bias direction and applicable conditions;
 - abstract paragraphs carry actual findings, not generic method labels;
+- abstract text remains visually readable; a long abstract was not compressed to
+  an unreadably small font merely to satisfy a one-page convention;
+- when emphasis is permitted, the paper uses a restrained hierarchy: decisive
+  abstract results or a key formula plus short body anchors for the decisive
+  assumption consequence, model term or constraint, result/comparison,
+  validation/failure condition, and generalization boundary that actually occur;
+  when prohibited, the prohibition is recorded and obeyed rather than treated as
+  an unexplained omission;
+- emphasis does not mark whole sentences, paragraphs, headings, generic method
+  labels, workflow terms, or every metric;
+- multi-question work has an overall technical-route visual where appropriate;
 - no workflow jargon or artifact-report prose remains;
+- passages explain a problem, criterion, model decision, evidence, consequence,
+  and boundary rather than the author's chronology of tool use;
+- the appendix is a reproducibility record, not an audit trail: it states the
+  environment and dependencies, is organized by question or function, and
+  contains no internal checker, build, similarity, workflow, or prompt files;
+- no appendix sentence instructs a future author (`if later ...`, `do not cite
+  from memory`, or similar); such text is replaced by data, method, output, or
+  limitation content;
+- paragraph openings are not dominated by repeated "不是/并非……而是……" templates;
+- model generalization distinguishes reusable structure from object-specific
+  constraints and parameters that must be rebuilt;
 - `paper_quality_audit.py` reports no critical issue and the strict score meets
   the configured threshold.
 - `paper_structure.py audit` reports no critical role gap or supplied-rule
@@ -88,3 +118,5 @@ Set a paper to "complete" only after checking:
   only the color/format checks.
 - citation metrics are computed from LaTeX citation commands or body citations
   only, not from bibliography entry numbers.
+- similarity screening was run locally with a user-supplied threshold; a passing
+  report is not described as an official plagiarism result.
