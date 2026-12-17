@@ -10,9 +10,9 @@ name for continuity; the source tree in this iteration is skill version
 
 - Version: `0.7.1`
 - Author: 椎名祈り
-- Channel: source iteration
-- Release policy: this iteration adds no tag, GitHub Release, installer, ZIP,
-  or other downloadable release asset.
+- Channel: public release
+- Release policy: tagged GitHub Release `v0.7.1` with a portable source ZIP;
+  no installer is required.
 
 ## Capabilities
 
