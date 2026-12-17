@@ -29,7 +29,7 @@ from common import read_text, write_json_atomic
 
 USER_AGENT_ENV = "QUANTITATIVE_MODELING_PAPER_USER_AGENT"
 DEFAULT_USER_AGENT = (
-    "quantitative-modeling-paper/0.7.1 "
+    "quantitative-modeling-paper/0.7.2-beta "
     "(public educational benchmark; respectful crawl)"
 )
 

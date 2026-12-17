@@ -11,7 +11,7 @@ from common import utc_now, write_json_atomic
 from figure_style import DEFAULT_STYLE
 
 
-SKILL_NAME = "quantitative-modeling-paper-v0-7-1"
+SKILL_NAME = "quantitative-modeling-paper-v0-7-2-beta"
 
 
 DIRECTORIES = (
@@ -23,6 +23,7 @@ DIRECTORIES = (
     "references/raw",
     "paper/sections",
     "audit",
+    "audit/verdicts",
 )
 
 ASSET_FILES = (
@@ -41,6 +42,7 @@ def main() -> int:
     parser.add_argument("--title", required=True)
     parser.add_argument("--language", default="zh")
     parser.add_argument("--kind", default="modeling-competition")
+    parser.add_argument("--gate-profile", choices=("integrated", "legacy"), default="integrated")
     parser.add_argument("--force-state", action="store_true")
     args = parser.parse_args()
 
@@ -60,6 +62,7 @@ def main() -> int:
             "kind": args.kind,
             "created_at": utc_now(),
             "source_root": str(root),
+            "gate_profile": args.gate_profile,
             "paths": {},
             "stages": {
                 "analysis": "pending",
@@ -100,6 +103,81 @@ def main() -> int:
         "analysis/CAPABILITY_CHECKLIST.json": {
             "schema_version": 1,
             "capabilities": [],
+        },
+        "analysis/EXECUTION_PREFLIGHT.json": {
+            "schema_version": 1,
+            "status": "needs_user_input",
+            "assistant_prompted_user": False,
+            "user_answered": False,
+            "user_response": "",
+            "required_items": [
+                {
+                    "id": "task_source",
+                    "description": "Problem statement, datasets, supplied results, or files needed for this run.",
+                    "status": "missing",
+                    "evidence": [],
+                },
+                {
+                    "id": "goal_and_deliverable",
+                    "description": "Required output, questions to answer, and success criteria or requested scope.",
+                    "status": "missing",
+                    "evidence": [],
+                },
+                {
+                    "id": "current_rules_or_template",
+                    "description": "Current competition/organizer rules or template. If none exists, state that explicitly and answer the layout questions needed for a paper or PDF.",
+                    "status": "missing",
+                    "evidence": [],
+                },
+                {
+                    "id": "language_and_scope",
+                    "description": "Required language and whether the run covers all questions, a subset, or revision only.",
+                    "status": "missing",
+                    "evidence": [],
+                },
+            ],
+            "conditional_items": [
+                {
+                    "id": "local_static_paper_library",
+                    "trigger": "benchmark learning or writing calibration",
+                    "description": "Whether to use the local static paper library, its competition/problem/year scope, and whether it is one reference among the source, evidence, and current template.",
+                    "status": "not_requested",
+                    "evidence": [],
+                },
+                {
+                    "id": "literature",
+                    "trigger": "citations",
+                    "description": "Literature scope and citation needs. The existing zero-memory provider and citation-claim gate remains the default.",
+                    "status": "default_071",
+                    "evidence": [],
+                },
+                {
+                    "id": "similarity",
+                    "trigger": "final local similarity screening",
+                    "description": "User-specified similarity threshold and local reference corpus.",
+                    "status": "not_requested",
+                    "evidence": [],
+                },
+            ],
+            "missing_required": [
+                "task_source",
+                "goal_and_deliverable",
+                "current_rules_or_template",
+                "language_and_scope",
+            ],
+            "questions_for_user": [
+                "Provide or confirm the problem source, datasets, supplied results, and workspace path.",
+                "State the exact deliverable and scope, such as all questions or one revision task.",
+                "Provide the current rules/template, or state that none exists and answer the required layout questions before writing or PDF compilation.",
+                "State the required language and whether a local static paper library should be used as one reference.",
+                "If final similarity screening is requested, provide the threshold and local corpus.",
+            ],
+            "limitations": [],
+            "policy": (
+                "Before execution, the assistant must tell the user which additional inputs are required and wait for the answer. "
+                "A bare status flag is invalid; record user evidence or an explicit not-applicable reason. "
+                "The local static paper library is one reference only and never a layout authority."
+            ),
         },
         "analysis/PROBLEM_TYPE.json": {
             "schema_version": 1,
@@ -185,6 +263,11 @@ def main() -> int:
             ],
             "notes": "Writing and compilation remain blocked until the user answers the format questions or supplies the current template and organizer rules.",
         },
+        "paper/CLAIM_TRACE.json": {
+            "schema_version": 1,
+            "claims": [],
+            "notes": "Map each material paper claim to a stable paper anchor and to model, code, result, figure, or literature evidence.",
+        },
     }
     for relative, value in seed_files.items():
         path = root / relative
@@ -199,6 +282,9 @@ def main() -> int:
             f"This workspace is managed by `{SKILL_NAME}`.\n\n"
             "Parse supplied rules with an explicit provenance class, classify the\n"
             "problem type, then generate and refine `PAPER_STRUCTURE_PLAN.md`.\n"
+            "Before execution, complete the user-facing preflight in\n"
+            "`analysis/EXECUTION_PREFLIGHT.json`. Mandatory user inputs cannot be\n"
+            "invented by the assistant.\n"
             "Writing remains blocked until the user confirms\n"
             "`analysis/FORMAT_AUTHORITY.json` by answering format questions or\n"
             "supplying the current template and organizer rules.\n"
@@ -206,6 +292,8 @@ def main() -> int:
             "`BENCHMARK_TASK_MAP.md`, then complete `PAPER_ARGUMENT_PLAN.md` before\n"
             "writing. Record each cited claim in `references/CITATION_CLAIMS.jsonl`\n"
             "and every figure's argument role in `figures/FIGURES.json`.\n"
+            "Integrated projects add Z3-Z5 review verdicts under `audit/verdicts/`\n"
+            "and append resolution evidence to `audit/REPAIR_LEDGER.jsonl`.\n"
             "Run workflow, literature, similarity, formulation, and paper-quality audits\n"
             "before treating any output as final.\n",
             encoding="utf-8",
@@ -225,6 +313,11 @@ def main() -> int:
     if not claims_path.exists():
         claims_path.write_text("", encoding="utf-8", newline="\n")
         print(f"created: {claims_path}")
+
+    ledger_path = root / "audit" / "REPAIR_LEDGER.jsonl"
+    if not ledger_path.exists():
+        ledger_path.write_text("", encoding="utf-8", newline="\n")
+        print(f"created: {ledger_path}")
 
     code_readme = root / "code" / "README.md"
     if not code_readme.exists():

@@ -34,6 +34,7 @@ checks after changes to:
 
 | Area | Required evidence |
 |---|---|
+| Execution preflight | ready `analysis/EXECUTION_PREFLIGHT.json` with user evidence, missing-item closure, and any limitations |
 | Format authority | user-confirmed `analysis/FORMAT_AUTHORITY.json` with a non-empty user answer or current template/organizer-rule file; `confirmed_by: user` |
 | Competition rules | source-classed requirements report, resolved scope, unresolved items |
 | Problem-type structure | catalog classification, role-based structure plan, authoritative PDF segment audit |
@@ -47,8 +48,12 @@ checks after changes to:
 | Literature | verified ledger, raw hashes, strict audit; or explicit `not_applicable` status when the manuscript has zero citation keys |
 | Similarity | local-only report bound to final PDF, explicit user threshold, both external metrics checked, all corpus files screenable, limitations stated |
 | Paper | complete source, no placeholders |
+| Claim trace | non-empty `paper/CLAIM_TRACE.json`; every material claim has a paper anchor and resolvable model/result/figure/literature evidence |
+| Z3-Z4 writing gates | fresh passing math-proof, cross, rubric, and repair verdicts bound to current input hashes, with resolved blocking issues in the repair ledger |
+| Z5 format and verify | fresh passing format and verify verdicts; layout changes do not alter content, and the final PDF/source relation is checked |
+| Local static library | optional preflight-declared scope, competition-isolated notes, hashes, and abstracted writing/reasoning moves; never a layout or factual authority |
 | Writing quality | quality audit score, no critical issues, human read-through |
-| Output | fresh PDF/document and compile report |
+| Output | fresh PDF/document, compile report, local similarity audit, and passing delivery verdict |
 
 ## Final Response
 

@@ -12,6 +12,31 @@ from pathlib import Path
 SKILL_ROOT = Path(__file__).resolve().parents[1]
 INIT = SKILL_ROOT / "scripts" / "init_project.py"
 WORKFLOW = SKILL_ROOT / "scripts" / "workflow_check.py"
+GATE_CHECK = SKILL_ROOT / "scripts" / "gate_check.py"
+
+
+def input_binding(root: Path, relative: str) -> dict[str, str]:
+    path = root / relative
+    return {"path": relative, "sha256": hashlib.sha256(path.read_bytes()).hexdigest()}
+
+
+def write_pass_verdict(root: Path, gate: str, domain: str, inputs: list[str]) -> None:
+    path = root / "audit" / "verdicts" / f"{gate}.json"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    verdict = {
+        "schema_version": 1,
+        "gate": gate,
+        "domain": domain,
+        "round": 1,
+        "mode": "full",
+        "status": "pass",
+        "scope": [f"{gate}:fixture"],
+        "inputs": [input_binding(root, item) for item in inputs],
+        "checks": [{"id": f"{gate.upper()}-01", "status": "pass", "evidence": [inputs[0]]}],
+        "issues": [],
+        "advisories": [],
+    }
+    path.write_text(json.dumps(verdict, ensure_ascii=False, indent=2), encoding="utf-8")
 
 
 class FullWorkflowTests(unittest.TestCase):
@@ -24,6 +49,22 @@ class FullWorkflowTests(unittest.TestCase):
                 capture_output=True,
                 text=True,
             )
+
+            preflight_path = root / "analysis" / "EXECUTION_PREFLIGHT.json"
+            preflight = json.loads(preflight_path.read_text(encoding="utf-8"))
+            for item in preflight["required_items"]:
+                item["status"] = "provided"
+                item["evidence"] = ["fixture user confirmed the required input"]
+            preflight.update(
+                {
+                    "status": "ready",
+                    "assistant_prompted_user": True,
+                    "user_answered": True,
+                    "user_response": "Fixture user supplied every mandatory preflight item.",
+                    "missing_required": [],
+                }
+            )
+            preflight_path.write_text(json.dumps(preflight, ensure_ascii=False), encoding="utf-8")
 
             authority_path = root / "analysis" / "FORMAT_AUTHORITY.json"
             authority = json.loads(authority_path.read_text(encoding="utf-8"))
@@ -180,6 +221,7 @@ class FullWorkflowTests(unittest.TestCase):
             (root / "paper" / "main.tex").write_text(
                 "\\documentclass{article}\n"
                 "\\begin{document}\n"
+                "\\section{Question 1}\\label{sec:q1}\n"
                 "\\input{sections/intro}\n"
                 "\\bibliographystyle{plain}\n"
                 "\\bibliography{references}\n"
@@ -208,6 +250,26 @@ class FullWorkflowTests(unittest.TestCase):
             }
             (root / "references" / "LITERATURE_AUDIT.json").write_text(
                 json.dumps(literature_audit),
+                encoding="utf-8",
+            )
+
+            (root / "paper" / "CLAIM_TRACE.json").write_text(
+                json.dumps(
+                    {
+                        "schema_version": 1,
+                        "claims": [
+                            {
+                                "id": "Q1-C1",
+                                "claim_type": "numeric_result",
+                                "paper_anchor": {"path": "paper/main.tex", "anchor": "sec:q1"},
+                                "evidence": [
+                                    {"path": "RESULTS.json", "anchor": "/questions/Q1/status"}
+                                ],
+                            }
+                        ],
+                    },
+                    ensure_ascii=False,
+                ),
                 encoding="utf-8",
             )
 
@@ -247,6 +309,66 @@ class FullWorkflowTests(unittest.TestCase):
                 json.dumps(similarity_audit),
                 encoding="utf-8",
             )
+
+            write_pass_verdict(
+                root,
+                "mathproof",
+                "Z3",
+                ["paper/CLAIM_TRACE.json", "model/MODEL_CONTRACT.json", "RESULTS.json", "paper/main.tex"],
+            )
+            write_pass_verdict(
+                root,
+                "cross",
+                "Z4",
+                ["paper/CLAIM_TRACE.json", "figures/FIGURES.json", "paper/main.tex"],
+            )
+            write_pass_verdict(root, "rubric", "Z4", ["paper/main.tex"])
+            write_pass_verdict(
+                root,
+                "repair",
+                "Z4",
+                [
+                    "audit/verdicts/mathproof.json",
+                    "audit/verdicts/cross.json",
+                    "audit/verdicts/rubric.json",
+                    "audit/REPAIR_LEDGER.jsonl",
+                ],
+            )
+            write_pass_verdict(
+                root,
+                "format",
+                "Z5",
+                [
+                    "analysis/FORMAT_AUTHORITY.json",
+                    "analysis/COMPETITION_REQUIREMENTS.json",
+                    "paper/main.tex",
+                ],
+            )
+            write_pass_verdict(
+                root,
+                "verify",
+                "Z5",
+                ["paper/main.tex", "paper/main.pdf", "paper/COMPILE_REPORT.md"],
+            )
+            write_pass_verdict(
+                root,
+                "delivery",
+                "Z5",
+                [
+                    "paper/main.pdf",
+                    "references/SIMILARITY_AUDIT.json",
+                    "audit/verdicts/verify.json",
+                ],
+            )
+
+            gate_result = subprocess.run(
+                [sys.executable, str(GATE_CHECK), "--root", str(root), "--gate", "all"],
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+                errors="replace",
+            )
+            self.assertEqual(gate_result.returncode, 0, gate_result.stdout + gate_result.stderr)
 
             result = subprocess.run(
                 [sys.executable, str(WORKFLOW), "--root", str(root), "--stage", "all"],

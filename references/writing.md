@@ -225,6 +225,10 @@ The writing stage passes when:
 - unresolved placeholders are absent;
 - the table of contents and body page breaks follow the current rules rather
   than benchmark-paper imitation;
+- `paper/CLAIM_TRACE.json` links material claims to paper anchors and
+  authoritative model/result/figure/literature evidence;
+- integrated workspaces have fresh passing math-proof, cross, rubric, and repair
+  verdicts, with any blocking issue resolution recorded in the repair ledger;
 - the active source compiles or is ready for final compilation.
 
 Before declaring the writing stage complete, run:

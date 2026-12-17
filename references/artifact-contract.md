@@ -11,6 +11,7 @@ check but does not judge prose quality.
 `PROJECT_STATE.json` records:
 
 - title, language, competition or report type;
+- `gate_profile`: `integrated` for the fused Z3-Z5 workflow or `legacy` for the original stage checks;
 - source root and source-file inventory;
 - stage status: `pending`, `in_progress`, `passed`, `blocked`;
 - template and tool choices;
@@ -40,6 +41,23 @@ exists.
 
 For transformed or OCR sources, record both the original and extracted file.
 Raw values and units must come from the source, not from a later summary.
+
+## Execution Preflight
+
+`analysis/EXECUTION_PREFLIGHT.json` records the user-facing intake conversation
+before substantive execution. It starts with `status: needs_user_input` and
+must not become `ready` through an assistant-only flag.
+
+Required items describe the task source, deliverable/scope/language, current
+rules or template (or explicit absence plus the needed layout answers), and any
+run-specific scope. Provided items cite user evidence; omitted items are
+`not_applicable` only with a reason. `assistant_prompted_user` and
+`user_answered` must both be true, and `missing_required` must be empty.
+
+Conditional items record whether the local static paper library is used as one
+reference, the literature scope, and the user-specified similarity threshold and
+local corpus when screening is requested. A library reference never becomes a
+layout or factual authority.
 
 ## Format Authority
 
@@ -114,6 +132,24 @@ Rules:
 - `references/SIMILARITY_AUDIT.json` after the final PDF exists
 - `paper/main.pdf`
 - `paper/COMPILE_REPORT.md`
+
+### Integrated Gate Reviews
+
+- `paper/CLAIM_TRACE.json`
+- `audit/verdicts/mathproof.json`
+- `audit/verdicts/cross.json`
+- `audit/verdicts/rubric.json`
+- `audit/verdicts/repair.json`
+- `audit/verdicts/format.json`
+- `audit/verdicts/verify.json`
+- `audit/verdicts/delivery.json`
+- `audit/REPAIR_LEDGER.jsonl`
+- `audit/GATE_CHECK.json` after aggregate validation
+
+Each verdict carries relative input paths with SHA-256 hashes, a full or
+incremental round, check evidence, issues, and a status. Any changed input
+invalidates its old verdict. The review gates are read-only; only the scoped
+repair stage edits manuscript artifacts and appends resolution evidence.
 
 ## Minimal JSON Contracts
 

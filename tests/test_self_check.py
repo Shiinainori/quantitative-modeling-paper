@@ -18,7 +18,13 @@ class SelfCheckTests(unittest.TestCase):
         self.assertTrue(
             skill_names_compatible(
                 "quantitative-modeling-paper-v0-5",
+                "quantitative-modeling-paper-v0-7-2-beta",
+            )
+        )
+        self.assertTrue(
+            skill_names_compatible(
                 "quantitative-modeling-paper-v0-7-1",
+                "quantitative-modeling-paper-v0-7-2-beta",
             )
         )
         self.assertFalse(
@@ -33,7 +39,7 @@ class SelfCheckTests(unittest.TestCase):
         result = audit(root)
         self.assertEqual(result["skill_root"], ".")
         self.assertEqual(result["skill_root_name"], root.name)
-        self.assertEqual(result["skill_name"], "quantitative-modeling-paper-v0-7-1")
+        self.assertEqual(result["skill_name"], "quantitative-modeling-paper-v0-7-2-beta")
         self.assertTrue(result["passed"])
         self.assertNotIn(str(Path.home()), json.dumps(result, ensure_ascii=False))
 

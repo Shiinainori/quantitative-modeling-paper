@@ -20,7 +20,16 @@ from workflow_check import _layout_policy_checks, run_stage
 class WorkflowCheckTests(unittest.TestCase):
     def _initialize(self, root: Path) -> None:
         subprocess.run(
-            [sys.executable, str(INIT), "--root", str(root), "--title", "Test Project"],
+            [
+                sys.executable,
+                str(INIT),
+                "--root",
+                str(root),
+                "--title",
+                "Test Project",
+                "--gate-profile",
+                "legacy",
+            ],
             check=True,
             capture_output=True,
             text=True,
@@ -49,7 +58,16 @@ class WorkflowCheckTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp) / "project"
             subprocess.run(
-                [sys.executable, str(INIT), "--root", str(root), "--title", "Test Project"],
+                [
+                    sys.executable,
+                    str(INIT),
+                    "--root",
+                    str(root),
+                    "--title",
+                    "Test Project",
+                    "--gate-profile",
+                    "legacy",
+                ],
                 check=True,
                 capture_output=True,
                 text=True,
@@ -216,7 +234,16 @@ class WorkflowCheckTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp) / "project"
             result = subprocess.run(
-                [sys.executable, str(INIT), "--root", str(root), "--title", "Test Project"],
+                [
+                    sys.executable,
+                    str(INIT),
+                    "--root",
+                    str(root),
+                    "--title",
+                    "Test Project",
+                    "--gate-profile",
+                    "legacy",
+                ],
                 capture_output=True,
                 text=True,
                 encoding="utf-8",
@@ -251,7 +278,16 @@ class WorkflowCheckTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp) / "project"
             subprocess.run(
-                [sys.executable, str(INIT), "--root", str(root), "--title", "Test Project"],
+                [
+                    sys.executable,
+                    str(INIT),
+                    "--root",
+                    str(root),
+                    "--title",
+                    "Test Project",
+                    "--gate-profile",
+                    "legacy",
+                ],
                 check=True,
                 capture_output=True,
                 text=True,
@@ -281,7 +317,16 @@ class WorkflowCheckTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp) / "project"
             subprocess.run(
-                [sys.executable, str(INIT), "--root", str(root), "--title", "Test Project"],
+                [
+                    sys.executable,
+                    str(INIT),
+                    "--root",
+                    str(root),
+                    "--title",
+                    "Test Project",
+                    "--gate-profile",
+                    "legacy",
+                ],
                 check=True,
                 capture_output=True,
                 text=True,

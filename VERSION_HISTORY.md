@@ -1,5 +1,28 @@
 # Version History
 
+## 0.7.2-beta: Preflight and Integrated Z3-Z5 Review Workflow
+
+- Adds `analysis/EXECUTION_PREFLIGHT.json`: before substantive execution the
+  assistant must tell the user what supplementary inputs are needed, wait for
+  the answer, and record evidence instead of inventing missing facts.
+- Retains the established intake, analysis, modeling, implementation, figures,
+  writing, compilation, and similarity stages while embedding Z3-Z5 review
+  inside them: writing adds math-proof, cross-check, rubric, and repair;
+  compilation adds format and verify; similarity adds delivery.
+- Adds `paper/CLAIM_TRACE.json`, read-only `audit/verdicts/*.json` receipts with
+  relative input hashes, and append-only `audit/REPAIR_LEDGER.jsonl` resolution
+  evidence. Full review comes first; targeted repair uses incremental recheck.
+- Adds `gate_check.py` and extends `workflow_check.py` with fine-grained gate
+  commands while keeping old stage names available. New workspaces default to
+  `gate_profile: integrated`; `legacy` preserves the 0.7.1 checks.
+- Keeps the local static paper library as one secondary reference for reasoning
+  and writing calibration, never as a layout or factual authority.
+- Keeps the 0.7.1 zero-memory provider and citation-claim literature gate as the
+  default. Finer claim-support classification is documented only as a future
+  opt-in option, not implemented as a new blocking gate.
+- Publishes the verified stable `v0.7.1` release separately; this beta remains a
+  source iteration until its tests and review profile are accepted.
+
 ## 0.7.1: User-Confirmed Format Authority, Rule-Governed Layout, and Isolated Corpus Learning
 
 - Adds `analysis/FORMAT_AUTHORITY.json`, which starts as `blocked` and may be

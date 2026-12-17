@@ -24,7 +24,7 @@ _LEGACY_TOKEN_HEX = (
 )
 LEGACY_TOKENS = tuple(bytes.fromhex(value).decode("ascii") for value in _LEGACY_TOKEN_HEX)
 PLACEHOLDER_RE = re.compile(r"\b(?:TODO|TBD|FIXME)\b")
-VERSION_SUFFIX_RE = re.compile(r"-v\d+(?:[.-]\d+)*$", re.IGNORECASE)
+VERSION_SUFFIX_RE = re.compile(r"-v\d+(?:[.-][0-9a-z]+)*$", re.IGNORECASE)
 
 
 def skill_names_compatible(directory_name: str, frontmatter_name: str) -> bool:

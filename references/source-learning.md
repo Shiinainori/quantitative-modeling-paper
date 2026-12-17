@@ -9,6 +9,20 @@ directories, notes, and aggregate profiles for each competition. A writing
 observation belongs to the competition that produced it; do not merge several
 competitions into one generic style rule set.
 
+## Local Static Paper Library
+
+When the user or workspace provides a local static paper library, retain and use
+it as one secondary reference alongside the current problem source, official
+rules/template, executable results, and verified literature. In the execution
+preflight, ask whether to use it and which competition, year, problem, or
+problem-type scope applies.
+
+Use it to study task-to-writing mappings, problem formulation, model-selection
+logic, evidence chains, validation patterns, and prose reasoning. It is not a
+fact source for a new problem and never a layout authority. Keep its competitions
+isolated, record hashes/source identifiers, and abstract reusable operations
+instead of copying wording or page furniture.
+
 ## Permission and Access
 
 1. Prefer user-supplied papers, official competition pages, and clearly public

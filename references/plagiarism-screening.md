@@ -114,3 +114,8 @@ The similarity stage passes only when:
 
 If PDF extraction or the local corpus is unavailable, report the stage as
 `blocked` or `check unavailable`. Do not turn it into a pass.
+
+In an integrated workspace, `audit/verdicts/delivery.json` binds this local
+report and the final PDF. Any prose change made after similarity screening
+reopens repair and requires affected format, verify, and similarity checks to
+run again before delivery can pass.

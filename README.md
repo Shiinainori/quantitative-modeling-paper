@@ -1,27 +1,32 @@
 # Quantitative Modeling Paper
 
-`quantitative-modeling-paper-v0-7-1` is a portable skill for evidence-backed
+`quantitative-modeling-paper-v0-7-2-beta` is a portable skill for evidence-backed
 modeling, academic writing, literature verification, figure review, and
 text-readable PDF delivery. The repository URL retains its original `v0.5`
 name for continuity; the source tree in this iteration is skill version
-`0.7.1`.
+`0.7.2-beta`.
 
 ## Iteration Status
 
-- Version: `0.7.1`
+- Version: `0.7.2-beta`
 - Author: 椎名祈り
-- Channel: public release
-- Release policy: tagged GitHub Release `v0.7.1` with a portable source ZIP;
-  no installer is required.
+- Channel: beta source iteration
+- Release policy: the verified `v0.7.1` release remains the stable downloadable
+  release. This beta is source-only until its workflow and tests are accepted.
 
 ## Capabilities
 
 - Converts competition inputs and current organizer rules into a traceable
   modeling workspace.
+- Requires a user-facing execution preflight that states which supplementary
+  inputs are missing and blocks execution until mandatory items are answered.
+- Keeps the established modeling stages and embeds claim-trace, math-proof,
+  cross-check, rubric, repair, format, verify, and delivery receipts into them.
 - Requires user-confirmed format authority before manuscript writing or PDF
   compilation.
 - Separates benchmark writing logic from benchmark page furniture and keeps
-  learned observations isolated by competition.
+  learned observations isolated by competition; the local static paper library
+  remains one secondary reference rather than an authority.
 - Audits argument roles, body continuity, evidence emphasis, assumptions,
   model generalization, figures, tables, and PDF readability.
 - Verifies cited works through provider records and retained raw evidence;
@@ -44,6 +49,10 @@ Initialize a workspace:
 python scripts/init_project.py --root ./paper-project --title "Project Title"
 ```
 
+New workspaces default to `gate_profile: integrated`. Use
+`--gate-profile legacy` only when intentionally preserving the 0.7.1 stage
+checks for an old workspace.
+
 Run the validation suite:
 
 ```powershell
@@ -55,15 +64,19 @@ python scripts/skill_manifest.py --root . --check
 
 ## Main Workflow
 
-1. Inventory task files, current rules, templates, and supplied results.
-2. Classify the problem and map each question to its model and evidence.
-3. Confirm format authority before drafting or compiling.
-4. Build executable models, diagnostics, result ledgers, and figures.
-5. Verify literature existence and claim scope before citation.
-6. Write continuous academic prose rather than a process log.
-7. Audit structure, rhetoric, figures, literature, similarity policy, and PDF
-   compliance.
-8. Deliver the format required by the current competition or user.
+1. Ask for and record missing preflight inputs; do not start substantive work
+   until mandatory items are answered.
+2. Inventory task files, current rules, templates, and supplied results.
+3. Classify the problem and map each question to its model and evidence.
+4. Confirm format authority before drafting or compiling.
+5. Build executable models, diagnostics, result ledgers, and figures.
+6. Verify literature existence and claim scope before citation.
+7. Write continuous academic prose, then run the integrated Z3/Z4 review gates.
+8. Compile, run format/verify, screen similarity locally, and complete delivery.
+
+The detailed contracts are in `references/gate-integration.md`. Old stage names
+remain available in `workflow_check.py`; `gate_check.py` validates the combined
+preflight, claim trace, verdicts, and repair ledger.
 
 Read `SKILL.md` for the complete procedure and `references/` for stage-specific
 rules. `VERSION_HISTORY.md` records capability changes.

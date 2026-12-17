@@ -111,3 +111,9 @@ The submission is not complete when:
 - any external plagiarism service was called or proposed as a substitute for the
   required local-only gate;
 - a required competition rule was not checked.
+
+In an integrated workspace, the compilation stage also requires a fresh
+`audit/verdicts/format.json` from the layout-only pass and a fresh
+`audit/verdicts/verify.json` bound to the final source, PDF, and compile report.
+Formatting may not change results, formulas, citation meanings, or conclusions.
+The final delivery verdict is checked after local similarity screening.

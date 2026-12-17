@@ -162,3 +162,17 @@ a provider id and raw response. The final audit independently compares every
 BibTeX entry with that evidence and refreshes the identifier when strict mode is
 used. If the tool cannot establish existence, the result is "unresolved", never
 "probably real".
+
+## Optional Future Expansion (Not a Default Gate)
+
+The 0.7.1 controls already separate provider-resolved existence from the
+citation-claim ledger and require a locator, source scope, and support note for
+each cited key. Those controls remain the default for the integrated workflow.
+
+A possible later, opt-in enhancement could add finer support states such as
+`supported`, `weak_support`, `not_supported`, and `unverified` per extracted
+claim fragment, forcing a pass only when a core claim has an exact source
+locator. This is a design option, not a new default requirement. It must not be
+reported as implemented unless a dedicated schema, validator, tests, and a
+user-confirmed threshold/policy are added later. It also does not replace the
+existing zero-memory, strict-online, citation-claim gate.

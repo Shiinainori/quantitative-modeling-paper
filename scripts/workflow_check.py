@@ -11,6 +11,15 @@ from typing import Any, Callable
 
 from common import load_json, read_text, sha256_file, utc_now, write_json_atomic
 from figure_style import audit_root as audit_figure_style
+from gate_check import (
+    GATES,
+    claim_trace_checks,
+    gate_profile,
+    gate_verdict_checks,
+    ledger_checks,
+    preflight_checks,
+    repair_resolution_checks,
+)
 
 
 PLACEHOLDER_RE = re.compile(r"\b(?:TODO|TBD|FIXME)\b|\[(?:VERIFY|待核实|需补充文献)\]", re.IGNORECASE)
@@ -101,6 +110,8 @@ def _check_intake(root: Path) -> list[dict[str, Any]]:
     plan_path = root / "PAPER_STRUCTURE_PLAN.md"
     plan_ok, _ = _nonempty_file(plan_path)
     checks.append({"name": "paper structure plan exists", "passed": plan_ok, "path": str(plan_path)})
+    if gate_profile(root) == "integrated":
+        checks.extend(preflight_checks(root))
     return checks
 
 
@@ -909,6 +920,28 @@ def _check_similarity(root: Path) -> list[dict[str, Any]]:
 CHECKS: dict[str, Callable[[], list[dict[str, Any]]]] = {}
 
 
+def _integrated_writing_gate_checks(root: Path) -> list[dict[str, Any]]:
+    checks = claim_trace_checks(root)
+    checks.extend(ledger_checks(root))
+    for gate in ("mathproof", "cross", "rubric", "repair"):
+        checks.extend(gate_verdict_checks(root, gate, require_pass=True))
+    checks.extend(repair_resolution_checks(root))
+    return checks
+
+
+def _integrated_compile_gate_checks(root: Path) -> list[dict[str, Any]]:
+    checks = gate_verdict_checks(root, "format", require_pass=True)
+    checks.extend(gate_verdict_checks(root, "verify", require_pass=True))
+    checks.extend(repair_resolution_checks(root))
+    return checks
+
+
+def _integrated_delivery_gate_checks(root: Path) -> list[dict[str, Any]]:
+    checks = gate_verdict_checks(root, "delivery", require_pass=True)
+    checks.extend(repair_resolution_checks(root))
+    return checks
+
+
 def run_stage(
     root: Path,
     stage: str,
@@ -916,6 +949,19 @@ def run_stage(
     allow_no_figures: bool = False,
     allow_no_literature: bool = False,
 ) -> list[dict[str, Any]]:
+    profile = gate_profile(root)
+    if profile == "invalid":
+        return [
+            {
+                "name": "project gate profile is valid",
+                "passed": False,
+                "detail": "PROJECT_STATE.json gate_profile must be integrated or legacy",
+            }
+        ]
+    if profile == "integrated" and stage != "intake":
+        preflight = preflight_checks(root)
+        if not all(check.get("passed") for check in preflight):
+            return preflight
     if stage == "intake":
         return _check_intake(root)
     if stage == "analysis":
@@ -927,11 +973,25 @@ def run_stage(
     if stage == "figures":
         return _check_figures(root, allow_no_figures)
     if stage == "writing":
-        return _check_writing(root, allow_no_literature)
+        checks = _check_writing(root, allow_no_literature)
+        if profile == "integrated":
+            checks.extend(_integrated_writing_gate_checks(root))
+        return checks
     if stage == "compile":
-        return _check_compile(root, allow_no_literature)
+        checks = _check_compile(root, allow_no_literature)
+        if profile == "integrated":
+            checks.extend(_integrated_compile_gate_checks(root))
+        return checks
     if stage == "similarity":
-        return _check_similarity(root)
+        checks = _check_similarity(root)
+        if profile == "integrated":
+            checks.extend(_integrated_delivery_gate_checks(root))
+        return checks
+    if stage in GATES:
+        checks = gate_verdict_checks(root, stage, require_pass=True)
+        checks.extend(ledger_checks(root))
+        checks.extend(repair_resolution_checks(root))
+        return checks
     raise ValueError(f"unknown stage: {stage}")
 
 
@@ -941,7 +1001,18 @@ def main() -> int:
     parser.add_argument(
         "--stage",
         required=True,
-        choices=["intake", "analysis", "modeling", "implementation", "figures", "writing", "compile", "similarity", "all"],
+        choices=[
+            "intake",
+            "analysis",
+            "modeling",
+            "implementation",
+            "figures",
+            "writing",
+            "compile",
+            "similarity",
+            "all",
+            *GATES,
+        ],
     )
     parser.add_argument("--allow-no-figures", action="store_true")
     parser.add_argument("--allow-no-literature", action="store_true")

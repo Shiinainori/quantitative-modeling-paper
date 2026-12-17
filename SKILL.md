@@ -1,13 +1,13 @@
 ---
-name: quantitative-modeling-paper-v0-7-1
-description: Build, write, and audit an end-to-end quantitative modeling paper with source-ranked competition rules, portable self-checks, neutral configurable HTTP identity, a generic problem-type catalog, corpus-derived structure benchmarks, argument-role page auditing, whole-paper evidence emphasis, semantic figure evidence checks, dynamic problem formulation, multi-paper rhetorical calibration, assumption rationale, abstract thesis development, evidence traceability, mechanism interpretation, sensitivity analysis, existence-and-claim verified literature, responsible benchmark learning, local-only similarity screening with an explicit user threshold, and PDF compliance checks. Use whenever the user asks for 数学建模、统计建模、数据分析竞赛、课程设计、科研复现、竞赛论文、建模报告、结果图表、论文质量改进、优秀论文学习、官方论文爬取分析、LaTeX 论文 or wants to continue, repair, or rewrite an existing modeling-paper workspace, even if they do not name this skill explicitly.
+name: quantitative-modeling-paper-v0-7-2-beta
+description: Build, write, and audit an end-to-end quantitative modeling paper with an execution preflight, source-ranked competition rules, preserved stage workflow, integrated claim-trace and Z3-Z5 review gates, portable self-checks, neutral configurable HTTP identity, generic problem-type catalog, corpus-derived structure benchmarks, whole-paper evidence emphasis, semantic figure checks, dynamic problem formulation, existence-and-claim verified literature, local static paper-library learning, local-only similarity screening with an explicit user threshold, and PDF compliance checks. Use whenever the user asks for 数学建模、统计建模、数据分析竞赛、课程设计、科研复现、竞赛论文、建模报告、结果图表、论文质量改进、优秀论文学习、官方论文爬取分析、LaTeX 论文 or wants to continue, repair, or rewrite an existing modeling-paper workspace, even if they do not name this skill explicitly.
 metadata:
-  version: "0.7.1"
-  channel: "iteration"
+  version: "0.7.2-beta"
+  channel: "beta-source-iteration"
   author: "椎名祈り"
   source: "GitHub"
   signature: "椎名祈り · 版本迭代"
-  writing_focus: "user-confirmed format authority before drafting, template-governed layout without page padding, continuous academic prose, competition-isolated corpus learning, portable runtime configuration, cap-aware content maturity, technical-route visuals, verified literature, and bounded local-only similarity auditing"
+  writing_focus: "execution preflight with explicit user inputs, preserved workflow with integrated Z3-Z5 review gates, evidence-linked claims, read-only review, scoped repair, user-confirmed format authority, local static library as one reference, verified literature, and bounded local-only similarity auditing"
 ---
 
 # Quantitative Modeling Paper
@@ -16,11 +16,34 @@ Use this skill for quantitative work that must end in defensible evidence and a
 finished document. The workflow is resumable: inspect the workspace first and
 continue from the first incomplete stage instead of restarting completed work.
 
+## Preflight Before Execution
+
+Before substantive analysis, modeling, writing, or revision, inspect the request
+and supplied files, then tell the user exactly what supplementary information is
+still required. Ask only for missing items: task source/data/files; deliverable,
+scope, and language; current competition rules/template or an explicit statement
+that none exists plus the layout answers needed for writing/PDF; whether the
+local static paper library is to be used and its competition/problem scope;
+literature scope; and, if final similarity screening is required, the threshold
+and local corpus. If everything is already present, say that no supplement is
+needed. If a mandatory item is missing, stop and wait for the user's answer.
+
+Record the checklist, user evidence, and any explicit `not_applicable` reasons in
+`analysis/EXECUTION_PREFLIGHT.json`. Keep `status` at `needs_user_input` until
+the user has answered and no mandatory item remains. A bare assistant-written
+`ready` flag is invalid. The local static paper library remains one reference
+for reasoning, argument structure, and prose calibration; it never overrides the
+current template/rules or acts as factual or layout authority.
+
 ## Operating Principles
 
 - Treat the user's source files and executable outputs as authoritative. Never
   invent a problem constraint, data value, result, citation, file path, or check
   result that is not present in the workspace or returned by a source.
+- Keep reference precedence explicit: current user/organizer rules and template
+  govern layout; source data, code, and computed results govern facts; the local
+  static paper library and other benchmark corpora are one secondary reference
+  for reasoning and writing moves only.
 - Keep a written boundary between what was verified, what is uncertain, and what
   could not be checked. Missing checks are not passes.
 - Reuse existing artifacts and user edits. Do not regenerate unrelated code,
@@ -140,16 +163,16 @@ Read only the reference needed for the current stage.
 
 | Stage | Trigger | Required reference | Exit evidence |
 |---|---|---|---|
-| 0. Intake and rules | New or resumed project | `references/artifact-contract.md`, `references/structure-selector.md`, `assets/PROBLEM_TYPE_CATALOG.json` | `PROJECT_STATE.json`, `inputs/SOURCES.json`, source-ranked `analysis/COMPETITION_REQUIREMENTS.json`, `analysis/FORMAT_AUTHORITY.json` (blocked or confirmed), `analysis/PROBLEM_TYPE.json`, generated `PAPER_STRUCTURE_PLAN.md` |
+| 0. Intake and rules | New or resumed project | `references/artifact-contract.md`, `references/gate-integration.md`, `references/structure-selector.md`, `assets/PROBLEM_TYPE_CATALOG.json` | ready `analysis/EXECUTION_PREFLIGHT.json`, `PROJECT_STATE.json` with gate profile, `inputs/SOURCES.json`, source-ranked requirements, `FORMAT_AUTHORITY.json` (blocked or confirmed), problem type, structure plan |
 | 1. Problem formulation | Problem statement is available | `references/analysis.md`, `references/problem-formulation.md` | `PROBLEM_FORMULATION.md`, `analysis/PROBLEM_ANALYSIS.md`, facts and capability inputs |
 | 2. Modeling | Analysis passes | `references/modeling.md` | `model/MODELING_REPORT.md`, `model/MODEL_CONTRACT.json` |
 | 3. Implementation | Model contract passes | `references/coding.md` | reproducible code, `RESULTS.json`, `RESULTS.md`, capability audit |
 | 4. Figures | Results exist | `references/figures.md` | figure files, semantic schema-2 `FIGURES.json`, `FIGURE_REPORT.md` |
-| 5. Writing | Results and figures exist, and the user has confirmed `FORMAT_AUTHORITY.json` | `references/writing.md` | `paper/main.tex`, section sources |
+| 5. Writing | Preflight is ready, results/figures exist, and the user has confirmed `FORMAT_AUTHORITY.json` | `references/writing.md`, `references/gate-integration.md` | manuscript, `paper/CLAIM_TRACE.json`, and fresh math-proof/cross/rubric/repair verdicts with repair evidence |
 | Literature | Any citation is needed | `references/literature.md` | verified ledger, `references/CITATION_CLAIMS.jsonl`, and `references/LITERATURE_AUDIT.json` |
-| 6. Compilation | Source is complete, and the user has confirmed `FORMAT_AUTHORITY.json` | `references/compilation.md` | `paper/main.pdf`, `paper/COMPILE_REPORT.md` |
-| 7. Similarity screening | Final PDF and local corpus exist | `references/plagiarism-screening.md` | explicit user threshold and `references/SIMILARITY_AUDIT.json` |
-| Final review | Before reporting completion | `references/review-gates.md` | fresh workflow, structure audit, figure audit, literature audit, similarity audit, and self-check receipts |
+| 6. Compilation | Source is complete, and the user has confirmed `FORMAT_AUTHORITY.json` | `references/compilation.md`, `references/gate-integration.md` | final PDF, compile report, and fresh format/verify verdicts |
+| 7. Similarity screening | Final PDF and local corpus exist | `references/plagiarism-screening.md`, `references/gate-integration.md` | explicit user threshold, local similarity audit, and delivery verdict |
+| Final review | Before reporting completion | `references/review-gates.md`, `references/gate-integration.md` | fresh workflow/gate checks, structure, figures, literature, similarity, and self-check receipts |
 | Benchmark learning | User requests learning from public reports/papers | `references/source-learning.md`, `references/benchmark-task-mapping.md` | source registry, request log, `CORPUS_NOTES.md`, `BENCHMARK_TASK_MAP.md`, copyright/context limits |
 | Visual-assisted corpus reading | OCR misses charts, tables, formulas, or diagrams | `references/visual-assisted-reading.md` | bounded local page pack and structured visual notes |
 
@@ -159,6 +182,20 @@ If a legacy or user workspace uses different paths, map it explicitly in
 At intake, ask the user for the current template or organizer rules before any
 writing. If the user does not answer or supply them, keep
 `analysis/FORMAT_AUTHORITY.json` blocked and continue only the evidence stages.
+
+## Integrated Gate Workflow
+
+Keep the established stages and add review inside them. In the default
+`integrated` profile, the writing stage adds Z3/Z4 review (`mathproof`, `cross`,
+`rubric`, `repair`); compilation adds Z5 (`format`, `verify`); similarity adds
+`delivery`. `legacy` keeps the original 0.7.1 checks for old workspaces.
+
+Read-only gates write `audit/verdicts/<gate>.json` with relative input paths,
+SHA-256 hashes, check evidence, issues, and status. A changed input invalidates
+its old verdict. Only scoped repair edits the manuscript and appends to
+`audit/REPAIR_LEDGER.jsonl`. Use full review first and incremental recheck after
+targeted repair. The 0.7.1 literature gate remains the default; expanded
+claim-support classification is documented only as an optional future design.
 
 ## Standard Workspace
 
@@ -192,6 +229,7 @@ python <skill-root>/scripts/paper_structure.py plan --problem-type <generic-type
 python <skill-root>/scripts/corpus_curator.py --index-url <public-index> --out <workspace>/references/benchmark-corpus --competition "<competition>" --year <year> --problem A --max-papers 3 --visual-pages 0
 python <skill-root>/scripts/problem_formulation_check.py --input <workspace>/PROBLEM_FORMULATION.md --report <workspace>/audit/PROBLEM_FORMULATION_AUDIT.md --strict
 python <skill-root>/scripts/workflow_check.py --root <workspace> --stage analysis
+python <skill-root>/scripts/gate_check.py --root <workspace> --gate all
 python <skill-root>/scripts/literature_gate.py search "<query>" --ledger <workspace>/references/literature.jsonl
 python <skill-root>/scripts/literature_gate.py doi "10.xxxx/xxxxx" --ledger <workspace>/references/literature.jsonl
 python <skill-root>/scripts/literature_gate.py audit --ledger <workspace>/references/literature.jsonl --claims <workspace>/references/CITATION_CLAIMS.jsonl --bib <workspace>/paper/references.bib --paper <workspace>/paper --online required --strict
@@ -382,7 +420,9 @@ Before saying the work is complete:
 0. Confirm `analysis/FORMAT_AUTHORITY.json` is `confirmed` by the user with real
    evidence. A blocked authority permits analysis, modeling, and computation,
    but not a manuscript or submission PDF.
-1. Run the applicable `workflow_check.py` stage checks.
+1. Confirm `analysis/EXECUTION_PREFLIGHT.json` is ready with user evidence,
+   then run the applicable `workflow_check.py` stage checks and `gate_check.py`
+   for integrated workspaces. Skipped or unavailable checks are not passes.
 2. Confirm `COMPETITION_REQUIREMENTS.json` distinguishes confirmed rules from
    unresolved rules and that `PAPER_STRUCTURE_PLAN.md` follows the supplied
    template where one exists.
@@ -416,7 +456,8 @@ Before saying the work is complete:
    contains no audit files, build reports, workflow instructions, or
    future-author directives.
 
-Read `references/review-gates.md` before the final status report.
+Read `references/review-gates.md` and `references/gate-integration.md` before
+the final status report.
 
 For visual style, read `references/competition-style.md`. The official competition
 or user template is authoritative; the bundled palette is a print-safe fallback,
