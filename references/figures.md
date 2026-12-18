@@ -50,6 +50,11 @@ Each record should also declare:
 - `redundant_encoding`: the non-color channel used to distinguish series, such as
   line style, marker, hatch, direct label, or panel position;
 - `icon_style`: normally `monochrome_line`;
+- `series_colors`: the exact hex colors used for the plotted series when the
+  figure has more than one series; the style gate rejects colors closer than
+  CIELAB deltaE 12;
+- `diagram_style`: for flow, architecture, framework, roadmap, or diagram
+  figures, one of `mono`, `plain`, or `modern`, matching the global style;
 - `visual_checks`: at least grayscale, contrast, final font size, clipping, and
   source-data consistency.
 
@@ -85,6 +90,8 @@ Check:
 - readable final print size;
 - labels, units, legends, and panel identifiers;
 - color accessibility and grayscale fallback;
+- distinct hues for distinct series: no two series in the same or a near-identical
+  color, and no palette color pair below CIELAB deltaE 12;
 - no clipped text, overlapping labels, or unreadable ticks;
 - vector output when the final format supports it;
 - source-data consistency;
@@ -107,8 +114,16 @@ python <skill-root>/scripts/figure_style.py mplstyle --root <workspace>
 The style gate checks the declared palette, white background, contrast, vector
 format, forbidden gradients or rainbow palettes, and manifest completeness. It
 also checks argument role, analytical chart type, supported claim, comparison,
-manuscript section, source-data keys, and rendering tool. A print-style PASS does
-not establish that the figure carries evidence.
+manuscript section, source-data keys, and rendering tool. It rejects palette and
+per-figure series colors that are too close, and it rejects a diagram accent that
+is too close to its tint. A print-style PASS does not establish that the figure
+carries evidence.
+
+Do not make a paper out of one repeated chart form. Once the paper has three or
+more figures, use at least three distinct `chart_type` values and keep any single
+type at or below 60% of the figures. A mechanism or flow figure, a convergence or
+residual figure, a comparison figure, a sensitivity figure, and a result figure
+are a sensible spread. `workflow_check.py` enforces the count.
 
 No universal competition color palette or data-chart tool is prescribed. Check
 the supplied current rules first. If they are silent, the bundled print-safe
@@ -117,6 +132,12 @@ styles are fallbacks chosen for grayscale legibility, contrast, and vector outpu
 For diagrams, preserve semantic topology. A pipeline must read as a pipeline;
 an iterative process must show feedback; a hierarchy must show containment or
 level. Do not force a fixed template when it misrepresents the logic.
+
+Flowcharts use the diagram color configuration, not the data-series palette.
+Keep one accent, one very light tint, and dark ink; do not assign near-identical
+hues to different process roles, and do not use a rainbow or jet palette. Declare
+`diagram_style` so the flow figure inherits the same accent and tint as the rest
+of the paper.
 
 Icons must come from one monochrome line family. Do not use emoji, glossy or 3D
 icons, colored app icons, mixed stroke weights, or decorative icon rows.

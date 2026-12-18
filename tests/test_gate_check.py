@@ -21,6 +21,7 @@ from gate_check import (
     ledger_checks,
     preflight_checks,
     repair_resolution_checks,
+    validate_workspace,
 )
 from workflow_check import run_stage
 
@@ -48,7 +49,11 @@ def mark_preflight_ready(root: Path) -> None:
     data = json.loads(path.read_text(encoding="utf-8"))
     for item in data["required_items"]:
         item["status"] = "provided"
-        item["evidence"] = ["fixture user input"]
+        item["evidence"] = [
+            "30 pages, hard cap, tolerance 2 pages"
+            if item["id"] == "paper_page_target"
+            else "fixture user input"
+        ]
     data.update(
         {
             "status": "ready",
@@ -118,6 +123,10 @@ class GateCheckTests(unittest.TestCase):
             self.assertEqual(gate_profile(root), "legacy")
             checks = run_stage(root, "figures")
             self.assertFalse(any("execution preflight" in item["name"] for item in checks))
+            report = validate_workspace(root, "all")
+            self.assertFalse(
+                any("execution preflight" in item["name"] for item in report["checks"])
+            )
 
     def test_unknown_gate_profile_cannot_silently_bypass_integrated_gates(self) -> None:
         with tempfile.TemporaryDirectory() as temp:
@@ -147,6 +156,37 @@ class GateCheckTests(unittest.TestCase):
             checks = {item["name"]: item for item in preflight_checks(root)}
             self.assertFalse(checks["user answered or supplied the required preflight information"]["passed"])
             self.assertFalse(checks["execution preflight has no unresolved mandatory items"]["passed"])
+
+    def test_preflight_requires_parsable_page_target(self) -> None:
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp) / "project"
+            initialize(root)
+            mark_preflight_ready(root)
+            path = root / "analysis" / "EXECUTION_PREFLIGHT.json"
+            data = json.loads(path.read_text(encoding="utf-8"))
+            page_item = next(item for item in data["required_items"] if item["id"] == "paper_page_target")
+            page_item["evidence"] = ["the user will decide later"]
+            path.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
+
+            checks = {item["name"]: item for item in preflight_checks(root)}
+            self.assertFalse(checks["execution preflight records a paper page target"]["passed"])
+            self.assertFalse(all(check["passed"] for check in preflight_checks(root)))
+
+    def test_preflight_accepts_explicit_no_page_cap(self) -> None:
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp) / "project"
+            initialize(root)
+            mark_preflight_ready(root)
+            path = root / "analysis" / "EXECUTION_PREFLIGHT.json"
+            data = json.loads(path.read_text(encoding="utf-8"))
+            page_item = next(item for item in data["required_items"] if item["id"] == "paper_page_target")
+            page_item["status"] = "not_applicable"
+            page_item["reason"] = "The competition sets no page cap."
+            page_item["evidence"] = []
+            path.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
+
+            checks = {item["name"]: item for item in preflight_checks(root)}
+            self.assertTrue(checks["execution preflight records a paper page target"]["passed"])
 
     def test_claim_trace_requires_resolvable_anchor_targets(self) -> None:
         with tempfile.TemporaryDirectory() as temp:

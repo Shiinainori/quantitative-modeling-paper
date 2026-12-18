@@ -7,6 +7,7 @@ import argparse
 import copy
 import json
 import re
+from itertools import combinations
 from pathlib import Path
 from typing import Any
 
@@ -59,10 +60,10 @@ PALETTE_PRESETS: dict[str, dict[str, str]] = {
     "morandi-print": {
         "ink": "#111827",
         "slate": "#53646E",
-        "clay": "#8C6B64",
-        "sage": "#68765A",
-        "brown": "#7B5E55",
-        "mauve": "#6A5F67",
+        "clay": "#A25E3E",
+        "sage": "#6F7F52",
+        "brown": "#7E5A50",
+        "mauve": "#7D5A86",
     },
 }
 
@@ -88,6 +89,7 @@ DEFAULT_STYLE: dict[str, Any] = {
         "allow_shadows": False,
         "min_text_contrast": 4.5,
         "min_graphic_contrast": 3.0,
+        "min_palette_delta_e": 12.0,
         "min_background_luminance": 0.8,
         "max_data_colors_per_panel": 5,
     },
@@ -160,6 +162,29 @@ def contrast_ratio(foreground: str, background: str) -> float:
     second = relative_luminance(background)
     lighter, darker = max(first, second), min(first, second)
     return (lighter + 0.05) / (darker + 0.05)
+
+
+def _srgb_channel(value: int) -> float:
+    channel = value / 255.0
+    return channel / 12.92 if channel <= 0.04045 else ((channel + 0.055) / 1.055) ** 2.4
+
+
+def lab_color(value: str) -> tuple[float, float, float]:
+    color = normalize_hex(value).lstrip("#")
+    red, green, blue = (_srgb_channel(int(color[index : index + 2], 16)) for index in (0, 2, 4))
+    x = (0.4124 * red + 0.3576 * green + 0.1805 * blue) / 0.95047
+    y = 0.2126 * red + 0.7152 * green + 0.0722 * blue
+    z = (0.0193 * red + 0.1192 * green + 0.9505 * blue) / 1.08883
+
+    def pivot(channel: float) -> float:
+        return channel ** (1.0 / 3.0) if channel > 0.008856 else 7.787 * channel + 16.0 / 116.0
+
+    fx, fy, fz = pivot(x), pivot(y), pivot(z)
+    return (116.0 * fy - 16.0, 500.0 * (fx - fy), 200.0 * (fy - fz))
+
+
+def delta_e(first: str, second: str) -> float:
+    return sum((a - b) ** 2 for a, b in zip(lab_color(first), lab_color(second))) ** 0.5
 
 
 def _resolve_pointer(value: Any, pointer: str) -> tuple[bool, str]:
@@ -262,6 +287,24 @@ def _validate_style(style: dict[str, Any], strict: bool) -> tuple[list[str], lis
         except ValueError as exc:
             problems.append(f"palette color {name}: {exc}")
 
+    min_delta = float(rules.get("min_palette_delta_e", 12.0))
+    data_colors = {
+        name: str(value)
+        for name, value in palette.items()
+        if str(name).lower() not in {"ink", "text", "background"}
+    }
+    for (first_name, first_value), (second_name, second_value) in combinations(data_colors.items(), 2):
+        try:
+            distance = delta_e(first_value, second_value)
+        except ValueError as exc:
+            problems.append(f"palette colors {first_name}/{second_name}: {exc}")
+            continue
+        if distance < min_delta:
+            problems.append(
+                f"palette colors {first_name} and {second_name} are too similar "
+                f"(deltaE {distance:.1f} < {min_delta:.1f})"
+            )
+
     for rule_name, expected in (
         ("allow_gradients", False),
         ("allow_rainbow_colormaps", False),
@@ -290,6 +333,10 @@ def _validate_style(style: dict[str, Any], strict: bool) -> tuple[list[str], lis
                 problems.append("diagram accent has insufficient contrast")
             if relative_luminance(tint) < 0.75:
                 problems.append("diagram tint must remain a very light background")
+            if delta_e(accent, tint) < 15.0:
+                problems.append(
+                    f"diagram accent and tint are too similar (deltaE {delta_e(accent, tint):.1f} < 15.0)"
+                )
         except ValueError as exc:
             problems.append(f"diagram colors: {exc}")
 
@@ -410,6 +457,29 @@ def _manifest_audit(root: Path, style: dict[str, Any], strict: bool) -> tuple[li
         if kind in {"diagram", "flow", "architecture", "roadmap", "framework"}:
             if str(item.get("icon_style", "")) != str((style.get("icons") or {}).get("style", "")):
                 problems.append(f"{figure_id}: icon_style does not match the global style")
+            diagram_style = str(item.get("diagram_style", "")).strip()
+            global_diagram = str((style.get("diagram") or {}).get("name", ""))
+            if diagram_style not in DIAGRAM_STYLES:
+                problems.append(f"{figure_id}: diagram_style must be mono, plain, or modern")
+            elif diagram_style != global_diagram:
+                problems.append(f"{figure_id}: diagram_style does not match the global diagram family")
+
+        series_colors = item.get("series_colors")
+        if isinstance(series_colors, list) and len(series_colors) >= 2:
+            min_delta = float((style.get("rules") or {}).get("min_palette_delta_e", 12.0))
+            for first, second in combinations(series_colors, 2):
+                try:
+                    distance = delta_e(str(first), str(second))
+                except ValueError as exc:
+                    problems.append(f"{figure_id}: series_colors: {exc}")
+                    break
+                if distance < min_delta:
+                    problems.append(
+                        f"{figure_id}: series colors {first} and {second} are too similar "
+                        f"(deltaE {distance:.1f} < {min_delta:.1f})"
+                    )
+        elif series_colors is not None and not isinstance(series_colors, list):
+            problems.append(f"{figure_id}: series_colors must be a list of hex colors")
 
         checks = item.get("visual_checks")
         if not isinstance(checks, list):

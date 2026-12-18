@@ -1,14 +1,14 @@
 # Quantitative Modeling Paper
 
-`quantitative-modeling-paper-v0-7-2-beta` is a portable skill for evidence-backed
+`quantitative-modeling-paper-v0-7-3-beta` is a portable skill for evidence-backed
 modeling, academic writing, literature verification, figure review, and
 text-readable PDF delivery. The repository URL retains its original `v0.5`
 name for continuity; the source tree in this iteration is skill version
-`0.7.2-beta`.
+`0.7.3-beta`.
 
 ## Iteration Status
 
-- Version: `0.7.2-beta`
+- Version: `0.7.3-beta`
 - Author: 椎名祈り
 - Channel: beta source iteration
 - Release policy: the verified `v0.7.1` release remains the stable downloadable
@@ -20,6 +20,11 @@ name for continuity; the source tree in this iteration is skill version
   modeling workspace.
 - Requires a user-facing execution preflight that states which supplementary
   inputs are missing and blocks execution until mandatory items are answered.
+- Enforces a compact judge-facing paper shape: one-page restatement, short
+  assumption bullets, one model section per question, answer-first results, no
+  body bold, and a fixed validation-then-generalization ending.
+- Maintains an agent-facing `work/MATH_WORKLOG.md` so derivations, code anchors,
+  intermediates, and corrections survive long-context injection or compaction.
 - Keeps the established modeling stages and embeds claim-trace, math-proof,
   cross-check, rubric, repair, format, verify, and delivery receipts into them.
 - Requires user-confirmed format authority before manuscript writing or PDF
@@ -27,8 +32,8 @@ name for continuity; the source tree in this iteration is skill version
 - Separates benchmark writing logic from benchmark page furniture and keeps
   learned observations isolated by competition; the local static paper library
   remains one secondary reference rather than an authority.
-- Audits argument roles, body continuity, evidence emphasis, assumptions,
-  model generalization, figures, tables, and PDF readability.
+- Audits argument roles, body continuity, assumptions, model generalization,
+  figure variety, palette color contrast, tables, and PDF readability.
 - Verifies cited works through provider records and retained raw evidence;
   citations cannot be invented from model memory.
 - Supports local-only similarity screening with an explicit user threshold and

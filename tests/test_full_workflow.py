@@ -54,7 +54,11 @@ class FullWorkflowTests(unittest.TestCase):
             preflight = json.loads(preflight_path.read_text(encoding="utf-8"))
             for item in preflight["required_items"]:
                 item["status"] = "provided"
-                item["evidence"] = ["fixture user confirmed the required input"]
+                item["evidence"] = [
+                    "30 pages, hard cap, tolerance 2 pages"
+                    if item["id"] == "paper_page_target"
+                    else "fixture user confirmed the required input"
+                ]
             preflight.update(
                 {
                     "status": "ready",
@@ -123,6 +127,18 @@ class FullWorkflowTests(unittest.TestCase):
                 "## Model for Q1\n"
                 "## Validation\n"
                 "## Limitations\n",
+                encoding="utf-8",
+            )
+            (root / "work" / "MATH_WORKLOG.md").write_text(
+                "# Math Worklog\n\n"
+                "## MW-001 | Q1 | cylindrical diffusion operator\n"
+                "- equation: dC/dt = (1/s) d/ds (s D dC/ds)\n"
+                "- discretization: cell-centered FVM, implicit Euler\n"
+                "- code: n/a\n"
+                "- intermediate: flux factor s_{i+1/2} applied at every face\n"
+                "- check: mass balance closes to 1e-8 over 200 steps\n"
+                "- status: verified\n"
+                "- revision:\n",
                 encoding="utf-8",
             )
             (root / "model" / "MODEL_CONTRACT.json").write_text(
@@ -221,8 +237,26 @@ class FullWorkflowTests(unittest.TestCase):
             (root / "paper" / "main.tex").write_text(
                 "\\documentclass{article}\n"
                 "\\begin{document}\n"
-                "\\section{Question 1}\\label{sec:q1}\n"
+                "\\section{问题重述}\n"
+                "某干燥过程需要在给定风温与风速下反演含水率曲线，并据此确定干燥时间。\n"
+                "已知初始含水率、平衡含水率与扩散系数，要求给出时间与终点判断。\n"
+                "\\section{模型假设}\n"
+                "\\begin{itemize}\n"
+                "\\item 物料内部温度均匀，干燥由内扩散控制。\n"
+                "\\item 扩散系数在给定风温下为常数。\n"
+                "\\item 物料为各向同性圆柱，忽略收缩与开裂。\n"
+                "\\end{itemize}\n"
+                "\\section{问题一：干燥曲线反演}\\label{sec:q1}\n"
+                "\\subsection{模型建立}\n"
+                "\\begin{equation}\n"
+                "\\frac{\\partial C}{\\partial t}=\\frac{1}{s}\\frac{\\partial}{\\partial s}\\left(sD\\frac{\\partial C}{\\partial s}\\right)\n"
+                "\\end{equation}\n"
                 "\\input{sections/intro}\n"
+                "\\section{模型检验}\n"
+                "\\subsection{问题一}\n"
+                "以网格加密与质量守恒检验问题一，21 与 41 节点结果相差 0.8\\%，见\\ref{sec:q1}。\n"
+                "\\section{模型推广}\n"
+                "状态方程与守恒检验可迁移到其他扩散控制问题，收缩与变系数需要重建。\n"
                 "\\bibliographystyle{plain}\n"
                 "\\bibliography{references}\n"
                 "\\end{document}\n",
@@ -314,7 +348,13 @@ class FullWorkflowTests(unittest.TestCase):
                 root,
                 "mathproof",
                 "Z3",
-                ["paper/CLAIM_TRACE.json", "model/MODEL_CONTRACT.json", "RESULTS.json", "paper/main.tex"],
+                [
+                    "work/MATH_WORKLOG.md",
+                    "paper/CLAIM_TRACE.json",
+                    "model/MODEL_CONTRACT.json",
+                    "RESULTS.json",
+                    "paper/main.tex",
+                ],
             )
             write_pass_verdict(
                 root,

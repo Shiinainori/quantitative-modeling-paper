@@ -6,6 +6,12 @@ Turn the problem specification into a mathematically complete, executable model
 contract. The report is not a solution narrative yet; it is the definition that
 the code and manuscript must obey.
 
+Maintain `work/MATH_WORKLOG.md` as you derive. Record the equation, the
+discretization or reduction, the decisive intermediate value, and the check that
+confirms it. This is the memory you resume from after a context compaction and
+the first place to look when a later number is wrong. See
+`references/math-worklog.md`.
+
 ## Modeling Sequence
 
 ### 1. Assumptions

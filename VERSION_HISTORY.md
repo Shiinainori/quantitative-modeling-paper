@@ -1,5 +1,37 @@
 # Version History
 
+## 0.7.3-beta: Compact Paper Shape, Math Worklog, and Figure Contrast
+
+- Adds `references/paper-shape.md` and writing-stage checks for a judge-facing
+  shape: a one-page problem restatement (estimated from visible characters and
+  display equations), at most six short assumption bullets, one model section per
+  question, and no bold emphasis in body text.
+- Fixes the paper ending to model validation then model generalization, with
+  per-question validation experiments and result evidence; no other content
+  chapter may follow generalization.
+- Requires answer-first result subsections and a varied figure set: three or more
+  distinct `chart_type` values once a paper has three or more figures, with no
+  single type above 60%.
+- Adds CIELAB color-distinctness checks. Palette and per-figure `series_colors`
+  must stay at or above deltaE 12; a diagram accent must stay at or above deltaE
+  15 from its tint. Flow figures declare `diagram_style` and use the diagram
+  accent/tint configuration instead of the data-series palette. The
+  `morandi-print` preset is adjusted so all data colors remain distinguishable.
+- Adds `work/MATH_WORKLOG.md`, an agent-facing append-only derivation record
+  (equation, discretization, code anchor, intermediate value, check, status,
+  revision) that survives long-context injection or compaction and relocates the
+  step that produced a wrong number. It is required at the modeling and
+  implementation stages and is a required input of the Z3 math-proof gate.
+- Adds `references/math-worklog.md` and an initializer template for the worklog.
+- Adds `paper_page_target` to the execution preflight: the user states the
+  expected body page count (or an explicit no-cap decision), whether it is a hard
+  cap, and the deviation tolerance, so an anomalous body length is reviewed
+  against a stated target instead of an inferred one.
+- Fixes `gate_check.py` so the legacy gate profile no longer runs the integrated
+  execution-preflight checks unconditionally.
+- Keeps the 0.7.1 format-authority, layout, literature, similarity, and runtime
+  identity behavior unchanged.
+
 ## 0.7.2-beta: Preflight and Integrated Z3-Z5 Review Workflow
 
 - Adds `analysis/EXECUTION_PREFLIGHT.json`: before substantive execution the

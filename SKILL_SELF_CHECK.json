@@ -1,9 +1,9 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-17T03:22:31Z",
+  "generated_at": "2026-12-18T08:38:31Z",
   "skill_root": ".",
   "skill_root_name": "quantitative-modeling-paper-v0-7-1",
-  "skill_name": "quantitative-modeling-paper-v0-7-2-beta",
+  "skill_name": "quantitative-modeling-paper-v0-7-3-beta",
   "passed": true,
   "summary": {
     "checks": 12,
@@ -19,20 +19,20 @@
       "name": "frontmatter",
       "passed": true,
       "detail": {
-        "name": "quantitative-modeling-paper-v0-7-2-beta",
-        "description": "Build, write, and audit an end-to-end quantitative modeling paper with an execution preflight, source-ranked competition rules, preserved stage workflow, integrated claim-trace and Z3-Z5 review gates, portable self-checks, neutral configurable HTTP identity, generic problem-type catalog, corpus-derived structure benchmarks, whole-paper evidence emphasis, semantic figure checks, dynamic problem formulation, existence-and-claim verified literature, local static paper-library learning, local-only similarity screening with an explicit user threshold, and PDF compliance checks. Use whenever the user asks for 数学建模、统计建模、数据分析竞赛、课程设计、科研复现、竞赛论文、建模报告、结果图表、论文质量改进、优秀论文学习、官方论文爬取分析、LaTeX 论文 or wants to continue, repair, or rewrite an existing modeling-paper workspace, even if they do not name this skill explicitly.",
+        "name": "quantitative-modeling-paper-v0-7-3-beta",
+        "description": "Build, write, and audit an end-to-end quantitative modeling paper with an execution preflight, a compact judge-facing paper shape (one-page restatement, short assumption bullets, one-question-one-model sections, answer-first figures, no body bold, fixed validation-then-generalization ending), an agent-facing math worklog that survives context compaction, source-ranked competition rules, preserved stage workflow, integrated claim-trace and Z3-Z5 review gates, portable self-checks, neutral configurable HTTP identity, generic problem-type catalog, corpus-derived structure benchmarks, semantic figure checks with color-contrast enforcement, dynamic problem formulation, existence-and-claim verified literature, local static paper-library learning, local-only similarity screening with an explicit user threshold, and PDF compliance checks. Use whenever the user asks for 数学建模、统计建模、数据分析竞赛、课程设计、科研复现、竞赛论文、建模报告、结果图表、论文质量改进、优秀论文学习、官方论文爬取分析、LaTeX 论文 or wants to continue, repair, or rewrite an existing modeling-paper workspace, even if they do not name this skill explicitly.",
         "metadata": ""
       }
     },
     {
       "name": "skill directory matches frontmatter skill family",
       "passed": true,
-      "detail": "quantitative-modeling-paper-v0-7-1 / quantitative-modeling-paper-v0-7-2-beta"
+      "detail": "quantitative-modeling-paper-v0-7-1 / quantitative-modeling-paper-v0-7-3-beta"
     },
     {
       "name": "SKILL.md stays within progressive-disclosure budget",
       "passed": true,
-      "detail": "478 lines"
+      "detail": "500 lines"
     },
     {
       "name": "no legacy runtime bindings",

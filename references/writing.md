@@ -13,6 +13,10 @@ Read `references/writing-playbook.md` and complete
 `assets/PAPER_ARGUMENT_PLAN.md` before drafting prose.
 Read `references/evidence-to-prose.md` when the draft is numerically correct but
 still reads like an artifact report.
+Read `references/paper-shape.md` before drafting. It fixes the restatement
+length, assumption bullets, one-question-one-model structure, answer-first
+results, figure variety and color contrast, and the mandatory
+validation-then-generalization ending.
 
 ## Format Authority Gate
 
@@ -67,6 +71,17 @@ competition rules:
 
 Use stable, semantic section files under `paper/sections/`. Preserve the user's
 template preamble, class, fonts, margins, cover, and citation engine.
+
+Two shape rules override the generic list above when the current template allows
+them:
+
+- the problem restatement is at most one page;
+- the paper ends with model validation, then model generalization, and nothing
+  else except references and the code appendix.
+
+Model validation must name a concrete experiment for each question and report
+its result. Do not close with a generic "model evaluation" chapter that only
+lists strengths and weaknesses.
 
 ### Layout Is Not a Rhetorical Move
 
@@ -132,26 +147,22 @@ just another table of numbers.
 - Write mechanism and evidence, not a chronological account of tool use,
   file creation, checking, or repair.
 
-## Editorial Emphasis
+## Answer-First Layout and Emphasis
 
-After the argument and evidence are stable, add a short emphasis hierarchy when
-the supplied rules and template permit it:
+Put each question's answer before its supporting derivation recap. Open a result
+subsection with the decisive value, comparison, or decision, then one figure or
+table, then a short observation-comparison-mechanism-consequence-boundary note.
+Do not make the judge hunt for the answer inside a narrative.
 
-- abstract: 1--3 decisive values or one key formula per question;
-- assumptions: the consequence or valid regime of an assumption that changes the
-  model;
-- model: a decisive equation term, constraint, state relation, or information
-  boundary;
-- results: the main result or comparison that changes the decision;
-- validation and evaluation: a failure condition, limitation, transferable
-  structure, or conclusion boundary.
+Body text uses no bold emphasis: no `\textbf`, `\bfseries`, or `{\bf ...}` in
+body sections. Use sectioning, equation display, table structure, figure
+annotation, and a short lead sentence instead. Mathematical `\mathbf`/`\bm` for
+vectors and matrices remains allowed because it is notation, not emphasis. The
+abstract may keep one to three decisive values if the template permits emphasis;
+the appendix is not body text.
 
-Use `\textbf{...}` for the shortest grammatical unit that preserves the claim.
-Use `\mathbf`/`\bm` only for a decisive mathematical term. This is not a quota to
-bold every section or every number. Never bold whole sentences, paragraphs,
-headings, method names, file or workflow terms, or ordinary transition prose. If
-the current rule or template prohibits emphasis, record that prohibition and use
-sectioning, equation display, and table structure instead.
+If the supplied template explicitly forbids all emphasis, follow the prohibition
+and record it as `not_applicable` instead of adding bold.
 
 ## Abstract
 
@@ -216,6 +227,13 @@ The writing stage passes when:
 
 - every question is covered;
 - the model chain is complete;
+- the problem restatement fits one page;
+- assumptions are at most six short bullets;
+- every question has its own model section;
+- body sections contain no bold emphasis;
+- figures use at least three chart types when there are three or more figures;
+- the last two content chapters are model validation and model generalization,
+  with per-question experiments and results in validation;
 - all headline results trace to artifacts;
 - all figures are referenced and interpreted;
 - all citations match the verified ledger;

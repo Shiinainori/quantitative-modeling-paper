@@ -11,7 +11,7 @@ from common import utc_now, write_json_atomic
 from figure_style import DEFAULT_STYLE
 
 
-SKILL_NAME = "quantitative-modeling-paper-v0-7-2-beta"
+SKILL_NAME = "quantitative-modeling-paper-v0-7-3-beta"
 
 
 DIRECTORIES = (
@@ -22,6 +22,7 @@ DIRECTORIES = (
     "figures",
     "references/raw",
     "paper/sections",
+    "work",
     "audit",
     "audit/verdicts",
 )
@@ -135,6 +136,12 @@ def main() -> int:
                     "status": "missing",
                     "evidence": [],
                 },
+                {
+                    "id": "paper_page_target",
+                    "description": "Expected body page count (or an explicit no-cap statement), whether it is a hard cap, and the acceptable deviation before a page-count anomaly is reviewed.",
+                    "status": "missing",
+                    "evidence": [],
+                },
             ],
             "conditional_items": [
                 {
@@ -164,12 +171,14 @@ def main() -> int:
                 "goal_and_deliverable",
                 "current_rules_or_template",
                 "language_and_scope",
+                "paper_page_target",
             ],
             "questions_for_user": [
                 "Provide or confirm the problem source, datasets, supplied results, and workspace path.",
                 "State the exact deliverable and scope, such as all questions or one revision task.",
                 "Provide the current rules/template, or state that none exists and answer the required layout questions before writing or PDF compilation.",
                 "State the required language and whether a local static paper library should be used as one reference.",
+                "State the expected body page count (or that there is no cap), whether it is a hard cap, and the acceptable deviation before a page-count anomaly is reviewed.",
                 "If final similarity screening is requested, provide the threshold and local corpus.",
             ],
             "limitations": [],
@@ -274,6 +283,30 @@ def main() -> int:
         if not path.exists():
             write_json_atomic(path, value)
             print(f"created: {path}")
+
+    worklog = root / "work" / "MATH_WORKLOG.md"
+    if not worklog.exists():
+        worklog.write_text(
+            "# Math Worklog\n\n"
+            "Agent-facing, append-only record of every substantive derivation,\n"
+            "discretization, and numerical step. Read this file first after a\n"
+            "context compaction to recover intermediates, and before editing code\n"
+            "to relocate the exact step that produced a suspicious number.\n\n"
+            "One entry per modeling or computational step. Keep the newest entry at\n"
+            "the bottom. Never rewrite an old entry; append a `revision` line or a\n"
+            "new entry instead.\n\n"
+            "## MW-001 | Q1 | replace with the step title\n"
+            "- equation: write the symbolic equation or recurrence being implemented\n"
+            "- discretization: state the scheme, stencil, grid, and boundary handling\n"
+            "- code: code/solve.py:1 or n/a for a pure derivation\n"
+            "- intermediate: record the decisive intermediate value or residual\n"
+            "- check: state the unit, conservation, or convergence check and its result\n"
+            "- status: pending\n"
+            "- revision: leave empty until a suspect step is corrected\n",
+            encoding="utf-8",
+            newline="\n",
+        )
+        print(f"created: {worklog}")
 
     readme = root / "README.md"
     if not readme.exists():

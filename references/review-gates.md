@@ -49,6 +49,7 @@ checks after changes to:
 | Similarity | local-only report bound to final PDF, explicit user threshold, both external metrics checked, all corpus files screenable, limitations stated |
 | Paper | complete source, no placeholders |
 | Claim trace | non-empty `paper/CLAIM_TRACE.json`; every material claim has a paper anchor and resolvable model/result/figure/literature evidence |
+| Math worklog | `work/MATH_WORKLOG.md` carries a verified entry per derivation, code anchors resolve, and suspect or refuted entries have a revision |
 | Z3-Z4 writing gates | fresh passing math-proof, cross, rubric, and repair verdicts bound to current input hashes, with resolved blocking issues in the repair ledger |
 | Z5 format and verify | fresh passing format and verify verdicts; layout changes do not alter content, and the final PDF/source relation is checked |
 | Local static library | optional preflight-declared scope, competition-isolated notes, hashes, and abstracted writing/reasoning moves; never a layout or factual authority |

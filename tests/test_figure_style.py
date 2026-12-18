@@ -294,6 +294,7 @@ class FigureStyleTests(unittest.TestCase):
                 file="figures/fig_process.svg",
                 source="figures/fig_process.svg",
                 icon_style="monochrome_line",
+                diagram_style="modern",
                 redundant_encoding=["direct_label"],
                 chart_type="architecture",
                 argument_role="model_mechanism",
@@ -310,6 +311,26 @@ class FigureStyleTests(unittest.TestCase):
                 errors="replace",
             )
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    def test_near_identical_series_colors_are_blocked(self) -> None:
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp) / "project"
+            prepare_project(root)
+            (root / "figures" / "fig_q1.pdf").write_bytes(b"%PDF-1.4\nfixture\n")
+            (root / "figures" / "make_q1.py").write_text(
+                "FIRST = '#0072B2'\nSECOND = '#0873B3'\n",
+                encoding="utf-8",
+            )
+            write_manifest(root, series_colors=["#0072B2", "#0873B3"])
+            result = subprocess.run(
+                [sys.executable, str(STYLE_TOOL), "audit", "--root", str(root), "--strict"],
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+                errors="replace",
+            )
+            self.assertNotEqual(result.returncode, 0, result.stdout + result.stderr)
+            self.assertIn("too similar", result.stdout)
 
 
 if __name__ == "__main__":

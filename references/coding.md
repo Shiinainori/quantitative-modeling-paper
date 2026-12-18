@@ -5,6 +5,12 @@
 Implement the model contract reproducibly, preserve raw outputs, and verify that
 the implementation actually realizes the claimed capability.
 
+Before editing code, read the matching entry in `work/MATH_WORKLOG.md`, then
+compare the implemented discrete operator term by term with the recorded
+equation, and append the code anchor and result. A passing mass balance or grid
+study does not prove the operator matches the formula. See
+`references/math-worklog.md`.
+
 ## Project Structure
 
 Prefer a small explicit package:

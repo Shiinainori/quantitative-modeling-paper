@@ -1,13 +1,13 @@
 ---
-name: quantitative-modeling-paper-v0-7-2-beta
-description: Build, write, and audit an end-to-end quantitative modeling paper with an execution preflight, source-ranked competition rules, preserved stage workflow, integrated claim-trace and Z3-Z5 review gates, portable self-checks, neutral configurable HTTP identity, generic problem-type catalog, corpus-derived structure benchmarks, whole-paper evidence emphasis, semantic figure checks, dynamic problem formulation, existence-and-claim verified literature, local static paper-library learning, local-only similarity screening with an explicit user threshold, and PDF compliance checks. Use whenever the user asks for 数学建模、统计建模、数据分析竞赛、课程设计、科研复现、竞赛论文、建模报告、结果图表、论文质量改进、优秀论文学习、官方论文爬取分析、LaTeX 论文 or wants to continue, repair, or rewrite an existing modeling-paper workspace, even if they do not name this skill explicitly.
+name: quantitative-modeling-paper-v0-7-3-beta
+description: Build, write, and audit an end-to-end quantitative modeling paper with an execution preflight, a compact judge-facing paper shape (one-page restatement, short assumption bullets, one-question-one-model sections, answer-first figures, no body bold, fixed validation-then-generalization ending), an agent-facing math worklog that survives context compaction, source-ranked competition rules, preserved stage workflow, integrated claim-trace and Z3-Z5 review gates, portable self-checks, neutral configurable HTTP identity, generic problem-type catalog, corpus-derived structure benchmarks, semantic figure checks with color-contrast enforcement, dynamic problem formulation, existence-and-claim verified literature, local static paper-library learning, local-only similarity screening with an explicit user threshold, and PDF compliance checks. Use whenever the user asks for 数学建模、统计建模、数据分析竞赛、课程设计、科研复现、竞赛论文、建模报告、结果图表、论文质量改进、优秀论文学习、官方论文爬取分析、LaTeX 论文 or wants to continue, repair, or rewrite an existing modeling-paper workspace, even if they do not name this skill explicitly.
 metadata:
-  version: "0.7.2-beta"
+  version: "0.7.3-beta"
   channel: "beta-source-iteration"
   author: "椎名祈り"
   source: "GitHub"
   signature: "椎名祈り · 版本迭代"
-  writing_focus: "execution preflight with explicit user inputs, preserved workflow with integrated Z3-Z5 review gates, evidence-linked claims, read-only review, scoped repair, user-confirmed format authority, local static library as one reference, verified literature, and bounded local-only similarity auditing"
+  writing_focus: "compact judge-facing paper shape, agent-facing math worklog for long-context recovery, execution preflight with explicit user inputs, preserved workflow with integrated Z3-Z5 review gates, evidence-linked claims, read-only review, scoped repair, user-confirmed format authority, verified literature, and bounded local-only similarity auditing"
 ---
 
 # Quantitative Modeling Paper
@@ -23,10 +23,11 @@ and supplied files, then tell the user exactly what supplementary information is
 still required. Ask only for missing items: task source/data/files; deliverable,
 scope, and language; current competition rules/template or an explicit statement
 that none exists plus the layout answers needed for writing/PDF; whether the
-local static paper library is to be used and its competition/problem scope;
-literature scope; and, if final similarity screening is required, the threshold
-and local corpus. If everything is already present, say that no supplement is
-needed. If a mandatory item is missing, stop and wait for the user's answer.
+local static paper library is to be used and its competition/problem scope; the
+expected body page count (or an explicit no-cap statement), whether it is a hard
+cap, and the review tolerance; literature scope; and, if final similarity
+screening is required, the threshold and local corpus. If everything is already
+present, say no supplement is needed; if a mandatory item is missing, stop and wait.
 
 Record the checklist, user evidence, and any explicit `not_applicable` reasons in
 `analysis/EXECUTION_PREFLIGHT.json`. Keep `status` at `needs_user_input` until
@@ -129,18 +130,12 @@ current template/rules or acts as factual or layout authority.
   "Problem 1, Problem 2" paragraphs are allowed when each paragraph explains a
   new mechanism, comparison, consequence, and boundary rather than only listing
   steps and outputs.
-- When the supplied rules and template permit emphasis, use a restrained
-  whole-paper evidence hierarchy. In the abstract, bold 1--3 decisive result
-  values or a key formula per question. In the body, place short bold anchors
-  at every substantive argument role that carries a decisive claim: the
-  consequence of a key assumption, a core equation term, constraint, or
-  information boundary, a decisive result or comparison, a validation or
-  failure condition, and a generalization or conclusion boundary. Cover the
-  roles that actually occur in the paper, not every paragraph and not every
-  number. Bold the shortest semantic unit that preserves meaning; never bold
-  full sentences, paragraphs, headings, method labels, or all metrics. If
-  emphasis is explicitly prohibited, follow the prohibition and record the
-  rule as `not_applicable` rather than silently ignoring it.
+- Body text carries no bold emphasis: no `\textbf`, `\bfseries`, or `{\bf ...}`.
+  Use sectioning, equation display, table structure, figure annotation, and a
+  short answer-first lead sentence instead. Mathematical `\mathbf`/`\bm` for
+  vectors and matrices is notation, not emphasis. The abstract may keep one to
+  three decisive values when the template permits emphasis. If the template
+  forbids all emphasis, record the prohibition as `not_applicable`.
 - Keep the abstract typographically readable. Normal body-sized or slightly
   smaller type is preferred; never compress it to 5-hao merely to force a long
   abstract onto one page. Compress reasoning, not legibility.
@@ -157,6 +152,25 @@ current template/rules or acts as factual or layout authority.
   counterfactual designs transfer, and which new constraints or unidentifiable
   parameters must be rebuilt for another problem.
 
+## Paper Shape Rule
+
+Read `references/paper-shape.md`; its constraints are hard checks: one-page
+restatement; at most six short assumption bullets; one model section per question;
+answer-first result subsections; no body bold; at least three chart types once
+there are three figures; and a final validation then generalization pair.
+Validation names a per-question experiment and reports its result, not a
+strengths list; generalization states what transfers and what must be rebuilt.
+
+## Math Worklog Rule
+
+Read `references/math-worklog.md` and maintain `work/MATH_WORKLOG.md` during
+modeling and implementation. It is agent-facing, append-only, and never part of
+the paper. Each `MW-` entry records the equation implemented, the discretization,
+the code location (`path/file.py:line`), the decisive intermediate value, the
+check and result, a status, and a revision when suspect or refuted. Read it first
+after a context compaction or restart, and before editing code, to recover state
+and relocate the wrong step. Never delete a wrong entry; append the correction.
+
 ## Stage Routing
 
 Read only the reference needed for the current stage.
@@ -165,10 +179,10 @@ Read only the reference needed for the current stage.
 |---|---|---|---|
 | 0. Intake and rules | New or resumed project | `references/artifact-contract.md`, `references/gate-integration.md`, `references/structure-selector.md`, `assets/PROBLEM_TYPE_CATALOG.json` | ready `analysis/EXECUTION_PREFLIGHT.json`, `PROJECT_STATE.json` with gate profile, `inputs/SOURCES.json`, source-ranked requirements, `FORMAT_AUTHORITY.json` (blocked or confirmed), problem type, structure plan |
 | 1. Problem formulation | Problem statement is available | `references/analysis.md`, `references/problem-formulation.md` | `PROBLEM_FORMULATION.md`, `analysis/PROBLEM_ANALYSIS.md`, facts and capability inputs |
-| 2. Modeling | Analysis passes | `references/modeling.md` | `model/MODELING_REPORT.md`, `model/MODEL_CONTRACT.json` |
-| 3. Implementation | Model contract passes | `references/coding.md` | reproducible code, `RESULTS.json`, `RESULTS.md`, capability audit |
-| 4. Figures | Results exist | `references/figures.md` | figure files, semantic schema-2 `FIGURES.json`, `FIGURE_REPORT.md` |
-| 5. Writing | Preflight is ready, results/figures exist, and the user has confirmed `FORMAT_AUTHORITY.json` | `references/writing.md`, `references/gate-integration.md` | manuscript, `paper/CLAIM_TRACE.json`, and fresh math-proof/cross/rubric/repair verdicts with repair evidence |
+| 2. Modeling | Analysis passes | `references/modeling.md`, `references/math-worklog.md` | `model/MODELING_REPORT.md`, `model/MODEL_CONTRACT.json`, `work/MATH_WORKLOG.md` with a verified entry |
+| 3. Implementation | Model contract passes | `references/coding.md`, `references/math-worklog.md` | reproducible code, updated `work/MATH_WORKLOG.md`, `RESULTS.json`, `RESULTS.md`, capability audit |
+| 4. Figures | Results exist | `references/figures.md` | figure files, semantic schema-2 `FIGURES.json`, varied chart types, contrast-checked palette, `FIGURE_REPORT.md` |
+| 5. Writing | Preflight is ready, results/figures exist, and the user has confirmed `FORMAT_AUTHORITY.json` | `references/writing.md`, `references/paper-shape.md`, `references/gate-integration.md` | manuscript that passes the paper-shape checks, `paper/CLAIM_TRACE.json`, and fresh math-proof/cross/rubric/repair verdicts with repair evidence |
 | Literature | Any citation is needed | `references/literature.md` | verified ledger, `references/CITATION_CLAIMS.jsonl`, and `references/LITERATURE_AUDIT.json` |
 | 6. Compilation | Source is complete, and the user has confirmed `FORMAT_AUTHORITY.json` | `references/compilation.md`, `references/gate-integration.md` | final PDF, compile report, and fresh format/verify verdicts |
 | 7. Similarity screening | Final PDF and local corpus exist | `references/plagiarism-screening.md`, `references/gate-integration.md` | explicit user threshold, local similarity audit, and delivery verdict |
@@ -210,6 +224,7 @@ figures/
 references/
 paper/
   sections/
+work/MATH_WORKLOG.md
 audit/
 PROJECT_STATE.json
 ```
@@ -413,6 +428,13 @@ Every schema-2 figure record must declare `argument_role`, `chart_type`,
 The figure audit checks both print accessibility and whether the visual has an
 argumentative job. Plot-style PASS alone is not visual-evidence PASS.
 
+Figures must not be monotone: with three or more figures use at least three
+`chart_type` values and keep any single type at or below 60%. Series hues must
+differ: palette and `series_colors` stay at or above CIELAB deltaE 12, and a
+diagram accent at or above deltaE 15 from its tint. Flowcharts declare
+`diagram_style` (`mono`, `plain`, or `modern`) and never reuse near-identical or
+rainbow colors for different process roles.
+
 ## Completion
 
 Before saying the work is complete:
@@ -422,7 +444,8 @@ Before saying the work is complete:
    but not a manuscript or submission PDF.
 1. Confirm `analysis/EXECUTION_PREFLIGHT.json` is ready with user evidence,
    then run the applicable `workflow_check.py` stage checks and `gate_check.py`
-   for integrated workspaces. Skipped or unavailable checks are not passes.
+   for integrated workspaces; confirm `work/MATH_WORKLOG.md` has a verified entry
+   bound by the Z3 verdict. Skipped or unavailable checks are not passes.
 2. Confirm `COMPETITION_REQUIREMENTS.json` distinguishes confirmed rules from
    unresolved rules and that `PAPER_STRUCTURE_PLAN.md` follows the supplied
    template where one exists.
@@ -448,9 +471,8 @@ Before saying the work is complete:
 11. Confirm the PDF or document is newer than its active sources.
 12. Report the actual output paths, checks that passed, checks unavailable, and
    unresolved limitations.
-13. Confirm a readable abstract, an overall technical route for multi-question
-   work where appropriate, a model-generalization boundary, and no repeated
-   contrast-template openings.
+13. Confirm the paper shape checks pass, a readable abstract, an overall
+   technical route for multi-question work, and no repeated contrast templates.
 14. Confirm the appendix reads as a clean reproducibility record: it states the
    environment and dependencies, groups code by question or function, and
    contains no audit files, build reports, workflow instructions, or

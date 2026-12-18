@@ -109,7 +109,8 @@ Read-only review gates write `audit/verdicts/<gate>.json`:
 
 Required input sets:
 
-- `mathproof`: claim trace, model contract, `RESULTS.json`, manuscript source;
+- `mathproof`: math worklog, claim trace, model contract, `RESULTS.json`,
+  manuscript source;
 - `cross`: claim trace, figure manifest, manuscript source;
 - `rubric`: manuscript source plus the relevant quality/structure audits;
 - `repair`: math-proof, cross, rubric verdicts and the repair ledger;

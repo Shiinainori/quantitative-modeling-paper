@@ -49,10 +49,13 @@ before substantive execution. It starts with `status: needs_user_input` and
 must not become `ready` through an assistant-only flag.
 
 Required items describe the task source, deliverable/scope/language, current
-rules or template (or explicit absence plus the needed layout answers), and any
-run-specific scope. Provided items cite user evidence; omitted items are
-`not_applicable` only with a reason. `assistant_prompted_user` and
-`user_answered` must both be true, and `missing_required` must be empty.
+rules or template (or explicit absence plus the needed layout answers), the
+expected body page count (or an explicit no-cap statement) with hard-cap status
+and review tolerance, and any run-specific scope. A page target must contain a
+parsable page count or be `not_applicable` with a reason. Provided items cite
+user evidence; omitted items are `not_applicable` only with a reason.
+`assistant_prompted_user` and `user_answered` must both be true, and
+`missing_required` must be empty.
 
 Conditional items record whether the local static paper library is used as one
 reference, the literature scope, and the user-specified similarity threshold and

@@ -6,6 +6,7 @@ from __future__ import annotations
 import argparse
 import json
 import re
+from collections import Counter
 from pathlib import Path
 from typing import Any, Callable
 
@@ -43,6 +44,28 @@ EMPHASIS_ROLE_PATTERNS = (
 SECTION_HEADING_RE = re.compile(r"\\(?:section|chapter)\*?\s*\{([^{}]+)\}")
 FORCED_BREAK_RE = re.compile(r"\\(?:clearpage|newpage|pagebreak)\b")
 TOC_RE = re.compile(r"\\tableofcontents\b")
+TEX_HEADING_RE = re.compile(r"\\(section|subsection)\*?\s*\{([^{}]*)\}")
+INPUT_RE = re.compile(r"\\(?:input|include)\s*\{\s*([^{}]+?)\s*\}")
+RESTATEMENT_HEADING_RE = re.compile(
+    r"问题\s*重\s*述|问题\s*提\s*出|Problem\s+(?:Restatement|Statement)", re.I
+)
+ASSUMPTION_HEADING_RE = re.compile(r"模型\s*假\s*设|^假\s*设|Assumptions?", re.I)
+VALIDATION_HEADING_RE = re.compile(
+    r"模型\s*检\s*验|模型\s*验\s*证|模型\s*评\s*价|Validation|Model\s+(?:Checking|Validation)", re.I
+)
+GENERALIZATION_HEADING_RE = re.compile(r"模型\s*推\s*广|^推\s*广|Generalization", re.I)
+QUESTION_HEADING_RE = re.compile(r"问题\s*[一二三四五六七八九十0-9]|Question\s*\d", re.I)
+MODEL_HEADING_RE = re.compile(r"模型|Model", re.I)
+REFERENCE_HEADING_RE = re.compile(r"参考文献|References|附录|Appendix", re.I)
+BODY_BOLD_RE = re.compile(r"\\(?:textbf|bfseries|bf)\b|\{\\bf\b")
+DISPLAY_MATH_RE = re.compile(r"\\begin\{(?:equation|align|gather|multline|eqnarray)\*?\}")
+ABSTRACT_BLOCK_RE = re.compile(r"\\begin\s*\{abstract\}.*?\\end\s*\{abstract\}", re.S)
+WORKLOG_ID_RE = re.compile(r"^MW-[A-Za-z0-9][A-Za-z0-9._-]*$")
+WORKLOG_FIELD_RE = re.compile(
+    r"^\s*[-*]?\s*(equation|discretization|code|intermediate|check|status|revision)\s*[:：]\s*(.*)$",
+    re.I | re.M,
+)
+WORKLOG_STATUSES = {"verified", "suspect", "refuted", "fixed", "pending"}
 
 
 def _exists(path: Path) -> tuple[bool, str]:
@@ -172,6 +195,315 @@ def _check_analysis(root: Path) -> list[dict[str, Any]]:
     return checks
 
 
+def _expand_tex(root: Path, text: str, depth: int = 0) -> str:
+    if depth > 3:
+        return text
+
+    def replace(match: re.Match[str]) -> str:
+        relative = match.group(1).strip()
+        candidate = root / "paper" / relative
+        if not candidate.suffix:
+            candidate = candidate.with_suffix(".tex")
+        if candidate.is_file():
+            return _expand_tex(root, read_text(candidate), depth + 1)
+        return match.group(0)
+
+    return INPUT_RE.sub(replace, text)
+
+
+def _tex_headings(text: str) -> list[dict[str, Any]]:
+    matches = list(TEX_HEADING_RE.finditer(text))
+    headings: list[dict[str, Any]] = []
+    for index, match in enumerate(matches):
+        end = matches[index + 1].start() if index + 1 < len(matches) else len(text)
+        headings.append(
+            {
+                "level": match.group(1),
+                "title": match.group(2).strip(),
+                "start": match.start(),
+                "body": text[match.end() : end],
+            }
+        )
+    return headings
+
+
+def _top_level_blocks(text: str, headings: list[dict[str, Any]]) -> list[tuple[dict[str, Any], str]]:
+    tops = [item for item in headings if item["level"] == "section"]
+    blocks: list[tuple[dict[str, Any], str]] = []
+    for index, item in enumerate(tops):
+        end = tops[index + 1]["start"] if index + 1 < len(tops) else len(text)
+        blocks.append((item, text[item["start"] : end]))
+    return blocks
+
+
+def _visible_chars(text: str) -> int:
+    stripped = re.sub(r"(?<!\\)%.*$", "", text, flags=re.M)
+    stripped = re.sub(r"\\[A-Za-z]+\*?", "", stripped)
+    stripped = re.sub(r"[{}$&~^_\\\s]", "", stripped)
+    return len(stripped)
+
+
+def _math_worklog_checks(root: Path) -> list[dict[str, Any]]:
+    path = root / "work" / "MATH_WORKLOG.md"
+    if not path.is_file():
+        return [
+            {
+                "name": "math worklog exists for long-context recovery",
+                "passed": False,
+                "path": str(path),
+                "detail": "Create work/MATH_WORKLOG.md; it is agent-facing and append-only.",
+            }
+        ]
+    text = read_text(path)
+    entries = [block for block in re.split(r"^##\s+", text, flags=re.M)[1:] if block.strip()]
+    checks: list[dict[str, Any]] = []
+    problems: list[str] = []
+    verified = 0
+    for index, block in enumerate(entries):
+        lines = block.strip().splitlines()
+        entry_id = lines[0].split("|")[0].strip()
+        if not WORKLOG_ID_RE.match(entry_id):
+            problems.append(f"entry {index + 1}: heading must start with an MW-... id")
+            continue
+        fields: dict[str, str] = {}
+        for name, value in WORKLOG_FIELD_RE.findall(block):
+            fields[name.lower()] = value.strip()
+        for required in ("equation", "code", "check", "status"):
+            if not fields.get(required):
+                problems.append(f"{entry_id}: missing `{required}` field")
+        status = fields.get("status", "").lower()
+        if status and status not in WORKLOG_STATUSES:
+            problems.append(f"{entry_id}: status must be one of {sorted(WORKLOG_STATUSES)}")
+        if status == "verified":
+            verified += 1
+        if status in {"suspect", "refuted"} and not fields.get("revision"):
+            problems.append(f"{entry_id}: suspect/refuted entry needs a `revision` line")
+        code_value = fields.get("code", "")
+        if code_value and code_value.lower() not in {"n/a", "na", "not_applicable"}:
+            code_match = re.match(r"^(.+?):(\d+)(?:-\d+)?$", code_value)
+            if not code_match:
+                problems.append(f"{entry_id}: code must look like `path/file.py:line`")
+            elif not (root / code_match.group(1).strip()).is_file():
+                problems.append(f"{entry_id}: code path does not exist: {code_match.group(1).strip()}")
+    checks.append(
+        {
+            "name": "math worklog records derival steps with code anchors",
+            "passed": bool(entries) and not problems,
+            "path": str(path),
+            "detail": {
+                "entries": len(entries),
+                "verified": verified,
+                "problems": problems[:20],
+            },
+        }
+    )
+    checks.append(
+        {
+            "name": "math worklog has at least one verified derivation",
+            "passed": verified >= 1,
+            "path": str(path),
+            "detail": f"{verified} verified entries",
+        }
+    )
+    return checks
+
+
+def _paper_shape_checks(root: Path) -> list[dict[str, Any]]:
+    main_tex = root / "paper" / "main.tex"
+    if not main_tex.is_file():
+        return []
+    text = _expand_tex(root, read_text(main_tex))
+    document_match = re.search(r"\\begin\s*\{document\}", text)
+    if document_match:
+        text = text[document_match.end() :]
+    headings = _tex_headings(text)
+    blocks = _top_level_blocks(text, headings)
+    checks: list[dict[str, Any]] = []
+
+    restatement = [(item, body) for item, body in blocks if RESTATEMENT_HEADING_RE.search(item["title"])]
+    if not restatement:
+        checks.append(
+            {
+                "name": "problem restatement is at most one page",
+                "passed": False,
+                "path": str(main_tex),
+                "detail": {"reason": "no problem-restatement section was found"},
+            }
+        )
+    else:
+        item, body = restatement[0]
+        chars = _visible_chars(body)
+        equations = len(DISPLAY_MATH_RE.findall(body))
+        estimated = chars / 1100.0 + equations * 0.12
+        checks.append(
+            {
+                "name": "problem restatement is at most one page",
+                "passed": estimated <= 1.15,
+                "path": str(main_tex),
+                "detail": {
+                    "section": item["title"],
+                    "visible_characters": chars,
+                    "display_equations": equations,
+                    "estimated_pages": round(estimated, 2),
+                    "limit_pages": 1.0,
+                },
+            }
+        )
+
+    assumptions = [(item, body) for item, body in blocks if ASSUMPTION_HEADING_RE.search(item["title"])]
+    if not assumptions:
+        checks.append(
+            {
+                "name": "assumptions are a short bulleted list",
+                "passed": False,
+                "path": str(main_tex),
+                "detail": {"reason": "no assumptions section was found"},
+            }
+        )
+    else:
+        item, body = assumptions[0]
+        item_match = re.search(
+            r"\\begin\s*\{(?:itemize|enumerate)\}(.*?)\\end\s*\{(?:itemize|enumerate)\}",
+            body,
+            re.S,
+        )
+        items = [] if not item_match else [
+            re.sub(r"\s+", " ", part).strip()
+            for part in re.split(r"\\item\b", item_match.group(1))
+            if part.strip()
+        ]
+        lengths = [_visible_chars(part) for part in items]
+        average = (sum(lengths) / len(lengths)) if lengths else 0.0
+        prose = body if not item_match else body.replace(item_match.group(0), "")
+        checks.append(
+            {
+                "name": "assumptions are a short bulleted list",
+                "passed": bool(items) and len(items) <= 6 and max(lengths) <= 180 and average <= 120 and _visible_chars(prose) <= 220,
+                "path": str(main_tex),
+                "detail": {
+                    "section": item["title"],
+                    "bullet_items": len(items),
+                    "max_item_characters": max(lengths) if lengths else 0,
+                    "average_item_characters": round(average, 1),
+                    "prose_characters_outside_list": _visible_chars(prose),
+                    "limits": {"items": 6, "max_item": 180, "average_item": 120, "prose": 220},
+                },
+            }
+        )
+
+    questions = [(item, body) for item, body in blocks if QUESTION_HEADING_RE.search(item["title"])]
+    if not questions:
+        checks.append(
+            {
+                "name": "each question has its own model section",
+                "passed": True,
+                "status": "not_applicable",
+                "path": str(main_tex),
+                "detail": {"reason": "no per-question section headings were found"},
+            }
+        )
+    else:
+        missing = []
+        for item, body in questions:
+            subsection_titles = [
+                heading["title"]
+                for heading in headings
+                if heading["level"] == "subsection"
+                and heading["start"] >= item["start"]
+                and heading["start"] < item["start"] + len(body)
+            ]
+            has_model = any(MODEL_HEADING_RE.search(title) for title in subsection_titles) or bool(
+                DISPLAY_MATH_RE.search(body)
+            )
+            if not has_model:
+                missing.append(item["title"])
+        checks.append(
+            {
+                "name": "each question has its own model section",
+                "passed": not missing,
+                "path": str(main_tex),
+                "detail": {"questions": [item["title"] for item, _ in questions], "without_model": missing},
+            }
+        )
+
+    body_for_bold = ABSTRACT_BLOCK_RE.sub("", text)
+    for item, block in blocks:
+        if re.search(r"摘\s*要|Abstract", item["title"], re.I):
+            body_for_bold = body_for_bold.replace(block, "")
+        if REFERENCE_HEADING_RE.search(item["title"]):
+            body_for_bold = body_for_bold.replace(block, "")
+    bold_hits = [match.group(0) for match in BODY_BOLD_RE.finditer(body_for_bold)]
+    checks.append(
+        {
+            "name": "paper body uses no bold emphasis",
+            "passed": not bold_hits,
+            "path": str(main_tex),
+            "detail": {
+                "bold_commands": bold_hits[:12],
+                "count": len(bold_hits),
+                "scope": "body sections only; abstract and appendix are excluded",
+            },
+        }
+    )
+
+    content_blocks = [
+        (item, body) for item, body in blocks if not REFERENCE_HEADING_RE.search(item["title"])
+    ]
+    if len(content_blocks) < 2:
+        checks.append(
+            {
+                "name": "paper ends with model validation then generalization",
+                "passed": False,
+                "path": str(main_tex),
+                "detail": {"reason": "the paper has fewer than two content sections"},
+            }
+        )
+    else:
+        validation_index = next(
+            (
+                index
+                for index, (item, _) in enumerate(content_blocks)
+                if VALIDATION_HEADING_RE.search(item["title"])
+            ),
+            None,
+        )
+        generalization_index = next(
+            (
+                index
+                for index, (item, _) in enumerate(content_blocks)
+                if GENERALIZATION_HEADING_RE.search(item["title"])
+            ),
+            None,
+        )
+        order_ok = (
+            validation_index is not None
+            and generalization_index is not None
+            and generalization_index == len(content_blocks) - 1
+            and validation_index == generalization_index - 1
+        )
+        validation_body = content_blocks[validation_index][1] if validation_index is not None else ""
+        per_question = len(QUESTION_HEADING_RE.findall(validation_body))
+        has_result_evidence = bool(re.search(r"\\ref\s*\{|表\s*\d|图\s*\d|Table\s*\d|Figure\s*\d", validation_body)) and bool(
+            re.search(r"\d", validation_body)
+        )
+        checks.append(
+            {
+                "name": "paper ends with model validation then generalization",
+                "passed": order_ok and per_question >= max(1, len(questions)) and has_result_evidence,
+                "path": str(main_tex),
+                "detail": {
+                    "content_sections": [item["title"] for item, _ in content_blocks],
+                    "validation_section": content_blocks[validation_index][0]["title"] if validation_index is not None else None,
+                    "generalization_section": content_blocks[generalization_index][0]["title"] if generalization_index is not None else None,
+                    "validation_question_blocks": per_question,
+                    "expected_question_blocks": max(1, len(questions)),
+                    "validation_has_result_evidence": has_result_evidence,
+                },
+            }
+        )
+    return checks
+
+
 def _check_modeling(root: Path) -> list[dict[str, Any]]:
     checks: list[dict[str, Any]] = []
     report_path = root / "model" / "MODELING_REPORT.md"
@@ -208,6 +540,8 @@ def _check_modeling(root: Path) -> list[dict[str, Any]]:
                 "detail": f"{len(questions)} questions",
             }
         )
+    if gate_profile(root) == "integrated":
+        checks.extend(_math_worklog_checks(root))
     return checks
 
 
@@ -256,6 +590,8 @@ def _check_implementation(root: Path) -> list[dict[str, Any]]:
                 "detail": f"{len(blocked)} blocked capabilities",
             }
         )
+    if gate_profile(root) == "integrated":
+        checks.extend(_math_worklog_checks(root))
     return checks
 
 
@@ -316,6 +652,28 @@ def _check_figures(root: Path, allow_no_figures: bool) -> list[dict[str, Any]]:
             "detail": style_audit.get("problems", [])[:10],
         }
     )
+    if gate_profile(root) == "integrated" and isinstance(figures, list) and len(figures) >= 3:
+        chart_types = [
+            str(item.get("chart_type", "")).strip().lower()
+            for item in figures
+            if isinstance(item, dict) and str(item.get("chart_type", "")).strip()
+        ]
+        distinct = sorted(set(chart_types))
+        dominant_share = (Counter(chart_types).most_common(1)[0][1] / len(chart_types)) if chart_types else 0.0
+        checks.append(
+            {
+                "name": "figures use varied chart types",
+                "passed": len(distinct) >= 3 and dominant_share <= 0.6,
+                "path": str(manifest_path),
+                "detail": {
+                    "figures": len(figures),
+                    "distinct_chart_types": distinct,
+                    "dominant_type_share": round(dominant_share, 2),
+                    "minimum_distinct_types": 3,
+                    "maximum_dominant_share": 0.6,
+                },
+            }
+        )
     return checks
 
 
@@ -698,6 +1056,8 @@ def _check_writing(root: Path, allow_no_literature: bool) -> list[dict[str, Any]
                 "detail": "No citation keys were found. Rerun with --allow-no-literature to record not-applicable status.",
             }
         )
+    if gate_profile(root) == "integrated":
+        checks.extend(_paper_shape_checks(root))
     return checks
 
 

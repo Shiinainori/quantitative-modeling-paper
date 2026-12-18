@@ -27,6 +27,11 @@ VALID_CHECK_STATUSES = {"pass", "fail", "blocked", "not_applicable"}
 VALID_DISPOSITIONS = {"open", "reopened", "fixed", "not_reproduced", "deferred", "out_of_scope"}
 RESOLVED_DISPOSITIONS = {"fixed", "not_reproduced", "out_of_scope"}
 VALID_GATE_PROFILES = {"integrated", "legacy"}
+NO_PAGE_CAP = re.compile(
+    r"(no\s+(?:hard\s+)?(?:page\s+)?(?:cap|limit)|uncapped|not_applicable|无(?:页数)?上限|不限页数|不设页数上限)",
+    re.IGNORECASE,
+)
+PAGE_COUNT = re.compile(r"\d+\s*(?:页|pages?|pp?\b)", re.IGNORECASE)
 VALID_CLAIM_TYPES = {
     "definition",
     "assumption",
@@ -38,6 +43,7 @@ VALID_CLAIM_TYPES = {
 }
 REQUIRED_GATE_INPUTS = {
     "mathproof": (
+        "work/MATH_WORKLOG.md",
         "paper/CLAIM_TRACE.json",
         "model/MODEL_CONTRACT.json",
         "RESULTS.json",
@@ -180,6 +186,35 @@ def preflight_checks(root: Path) -> list[dict[str, Any]]:
             detail=unresolved,
         )
     )
+
+    page_item = next(
+        (item for item in required_rows if isinstance(item, dict) and item.get("id") == "paper_page_target"),
+        None,
+    )
+    if page_item is None:
+        checks.append(
+            _row(
+                "execution preflight records a paper page target",
+                True,
+                detail="legacy preflight without paper_page_target",
+            )
+        )
+    else:
+        page_status = str(page_item.get("status") or "missing")
+        page_evidence = page_item.get("evidence")
+        page_text = " ".join(str(value) for value in page_evidence) if isinstance(page_evidence, list) else str(page_evidence or "")
+        page_reason = str(page_item.get("reason") or "").strip()
+        page_ok = (
+            page_status == "provided"
+            and (bool(PAGE_COUNT.search(page_text)) or bool(NO_PAGE_CAP.search(page_text)))
+        ) or (page_status == "not_applicable" and bool(page_reason))
+        checks.append(
+            _row(
+                "execution preflight records a paper page target",
+                page_ok,
+                detail={"status": page_status, "evidence": page_text, "reason": page_reason},
+            )
+        )
 
     status = str(data.get("status") or "")
     limitations = data.get("limitations")
@@ -647,8 +682,10 @@ def repair_resolution_checks(root: Path) -> list[dict[str, Any]]:
 
 def validate_workspace(root: Path, gate: str = "all") -> dict[str, Any]:
     checks: list[dict[str, Any]] = []
+    profile = gate_profile(root)
     if gate == "all":
-        checks.extend(preflight_checks(root))
+        if profile == "integrated":
+            checks.extend(preflight_checks(root))
         checks.extend(claim_trace_checks(root))
         checks.extend(ledger_checks(root))
         for item in GATES:
