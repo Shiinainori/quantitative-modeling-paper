@@ -28,6 +28,10 @@
   `--strict` turns any geometry error into a non-zero exit.
 - Wires the layout check into `workflow_check.py` and the figure-style audit, and
   documents the new fields in `references/figures.md` and `SKILL.md`.
+- Accepts the prose visual-check aliases `final_font_size` and
+  `source_data_consistency` used by earlier 0.7.x manifests, and detects diagram
+  figures by `chart_type` (`flow`/`architecture`) even when `kind` is absent, so
+  the audit evaluates the skill's own prior outputs instead of failing on naming.
 - The approach is adapted from the open-source `NewMathAgent` route-diagram
   workflow (skills/7Route-diagram) and reimplemented for the matplotlib/LaTeX
   pipeline; no source code is copied.

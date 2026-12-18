@@ -334,6 +334,35 @@ class FigureStyleTests(unittest.TestCase):
             self.assertNotEqual(result.returncode, 0, result.stdout + result.stderr)
             self.assertIn("too similar", result.stdout)
 
+    def test_prose_visual_check_aliases_are_accepted(self) -> None:
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp) / "project"
+            prepare_project(root)
+            (root / "figures" / "fig_q1.pdf").write_bytes(b"%PDF-1.4\nfixture\n")
+            (root / "figures" / "make_q1.py").write_text(
+                "import matplotlib.pyplot as plt\n"
+                "plt.plot([0, 1], [0, 1], color='#0072B2', linestyle='--', marker='o')\n",
+                encoding="utf-8",
+            )
+            write_manifest(
+                root,
+                visual_checks=[
+                    "grayscale",
+                    "contrast",
+                    "final_font_size",
+                    "clipping",
+                    "source_data_consistency",
+                ],
+            )
+            result = subprocess.run(
+                [sys.executable, str(STYLE_TOOL), "audit", "--root", str(root), "--strict"],
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+                errors="replace",
+            )
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
 
 if __name__ == "__main__":
     unittest.main()

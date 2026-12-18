@@ -425,6 +425,10 @@ def _manifest_audit(root: Path, style: dict[str, Any], strict: bool) -> tuple[li
             warnings.append(message)
     tools = style.get("tools") or {}
     required_checks = {"grayscale", "contrast", "font_size", "clipping", "source_data"}
+    check_aliases = {
+        "final_font_size": "font_size",
+        "source_data_consistency": "source_data",
+    }
     for index, item in enumerate(manifest.get("figures", [])):
         if not isinstance(item, dict):
             problems.append(f"figure record {index} is not an object")
@@ -463,7 +467,11 @@ def _manifest_audit(root: Path, style: dict[str, Any], strict: bool) -> tuple[li
             problems.append(f"{figure_id}: no non-color encoding is declared")
 
         kind = str(item.get("kind", "")).lower()
-        if kind in {"diagram", "flow", "architecture", "roadmap", "framework"}:
+        chart_type_value = str(item.get("chart_type", "")).lower()
+        if kind in {"diagram", "flow", "architecture", "roadmap", "framework"} or chart_type_value in {
+            "flow",
+            "architecture",
+        }:
             if str(item.get("icon_style", "")) != str((style.get("icons") or {}).get("style", "")):
                 problems.append(f"{figure_id}: icon_style does not match the global style")
             diagram_style = str(item.get("diagram_style", "")).strip()
@@ -504,7 +512,10 @@ def _manifest_audit(root: Path, style: dict[str, Any], strict: bool) -> tuple[li
         checks = item.get("visual_checks")
         if not isinstance(checks, list):
             checks = []
-        missing_checks = sorted(required_checks - {str(value) for value in checks})
+        normalized_checks = {
+            check_aliases.get(str(value).strip().lower(), str(value).strip().lower()) for value in checks
+        }
+        missing_checks = sorted(required_checks - normalized_checks)
         if missing_checks:
             if strict:
                 problems.append(f"{figure_id}: missing visual checks {missing_checks}")
