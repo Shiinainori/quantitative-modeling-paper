@@ -55,6 +55,10 @@ Each record should also declare:
   CIELAB deltaE 12;
 - `diagram_style`: for flow, architecture, framework, roadmap, or diagram
   figures, one of `mono`, `plain`, or `modern`, matching the global style;
+- `diagram_layout` and `layout_rationale`: for every diagram/flow/roadmap figure,
+  the topology family (`pipeline`, `routing-tree`, `swimlane`, `hub-spoke`,
+  `loop`, `layered`, `hierarchy`, `matrix`) and a one-sentence reason it fits the
+  figure's `argument_role`; see `references/route-diagram.md`;
 - `visual_checks`: at least grayscale, contrast, final font size, clipping, and
   source-data consistency.
 
@@ -138,6 +142,13 @@ Keep one accent, one very light tint, and dark ink; do not assign near-identical
 hues to different process roles, and do not use a rainbow or jet palette. Declare
 `diagram_style` so the flow figure inherits the same accent and tint as the rest
 of the paper.
+
+The full layout catalogue, role-to-layout rules, print budgets, hard rules, and
+the post-render self-check live in `references/route-diagram.md`. Reference
+diagrams can be dropped into `figures/diagram_templates/` (or any folder named
+in `STYLE.json`/`FIGURES.json` `diagram_templates`); the gallery is
+configurable, not fixed. Measure geometry after rendering with
+`python <skill-root>/scripts/diagram_kit.py geometry --root <workspace> --strict`.
 
 Icons must come from one monochrome line family. Do not use emoji, glossy or 3D
 icons, colored app icons, mixed stroke weights, or decorative icon rows.

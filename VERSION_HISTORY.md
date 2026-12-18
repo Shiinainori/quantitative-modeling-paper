@@ -1,5 +1,37 @@
 # Version History
 
+## 0.7.4-beta: Diagram Layout System and Measured Figure Geometry
+
+- Replaces the declaration-only diagram check with a layout registry. Every
+  diagram/flow/roadmap figure declares `diagram_layout` from a fixed catalogue
+  (`pipeline`, `routing-tree`, `swimlane`, `hub-spoke`, `loop`, `layered`,
+  `hierarchy`, `matrix`) plus a `layout_rationale`. The layout is checked against
+  `argument_role`: `problem_framing` may not be a bare pipeline, and
+  `solution_convergence` must be a loop. Two or more diagram figures must use at
+  least two distinct layouts, so one five-box pipeline can no longer serve the
+  whole paper.
+- Adds `references/route-diagram.md`: layout catalogue and selection rule,
+  print budgets (20-35 boxes / 4 levels for a route map, 8 nodes / 3 levels for
+  other diagrams, labels at most 10 chars x 2 lines), shape and color semantics,
+  ten hard rules, and an eight-item post-render self-check.
+- Adds configurable diagram template folders. `diagram_kit.py` resolves reference
+  diagrams from `--dir`, `QMP_DIAGRAM_TEMPLATES`, `STYLE.json`/`FIGURES.json`
+  `diagram_templates`, `figures/diagram_templates/`, and the bundled
+  `assets/diagram/templates/`, in that order. No folder is hard-coded, and an
+  optional `templates.json` index maps files to layout families.
+- Adds `scripts/diagram_kit.py` with three checks: `audit-manifest` (layout
+  declaration and role fit), `check-spec` (node/edge connectivity: dangling
+  branches, diamonds with fewer than two exits, cycles outside `loop`, label
+  length), and `geometry` (renders the figure module, hooks `save()`, and
+  measures canvas clipping, text-on-text overlap, cross-panel label intrusion,
+  legend-over-data, annotation-over-curve, and axis-label/tick-label collisions).
+  `--strict` turns any geometry error into a non-zero exit.
+- Wires the layout check into `workflow_check.py` and the figure-style audit, and
+  documents the new fields in `references/figures.md` and `SKILL.md`.
+- The approach is adapted from the open-source `NewMathAgent` route-diagram
+  workflow (skills/7Route-diagram) and reimplemented for the matplotlib/LaTeX
+  pipeline; no source code is copied.
+
 ## 0.7.3-beta: Compact Paper Shape, Math Worklog, and Figure Contrast
 
 - Adds `references/paper-shape.md` and writing-stage checks for a judge-facing

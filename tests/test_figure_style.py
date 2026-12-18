@@ -298,6 +298,8 @@ class FigureStyleTests(unittest.TestCase):
                 redundant_encoding=["direct_label"],
                 chart_type="architecture",
                 argument_role="model_mechanism",
+                diagram_layout="layered",
+                layout_rationale="The process runs from data to equation to discretization to validation.",
                 supported_claim="The process diagram states the model dependency order.",
                 comparison="not applicable to the process topology",
                 data_keys=["model/MODEL_CONTRACT.json"],

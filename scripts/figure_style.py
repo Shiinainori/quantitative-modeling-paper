@@ -12,6 +12,7 @@ from pathlib import Path
 from typing import Any
 
 from common import load_json, read_text, utc_now, write_json_atomic
+from diagram_kit import validate_layout_record
 
 
 PALETTE_PRESETS: dict[str, dict[str, str]] = {
@@ -101,6 +102,7 @@ DEFAULT_STYLE: dict[str, Any] = {
         "forbid": ["emoji", "gradient", "3d", "glossy", "shadow", "mixed_stroke"],
     },
     "diagram": copy.deepcopy(DIAGRAM_STYLES["mono"]),
+    "diagram_templates": ["figures/diagram_templates"],
     "tools": {
         "data_chart": "matplotlib",
         "diagram": "tikz-or-svg",
@@ -340,6 +342,13 @@ def _validate_style(style: dict[str, Any], strict: bool) -> tuple[list[str], lis
         except ValueError as exc:
             problems.append(f"diagram colors: {exc}")
 
+    template_dirs = style.get("diagram_templates")
+    if template_dirs is not None and not isinstance(template_dirs, (str, list, tuple)):
+        problems.append("diagram_templates must be a string or a list of directory paths")
+    elif isinstance(template_dirs, (list, tuple)):
+        if any(not str(item).strip() for item in template_dirs):
+            problems.append("diagram_templates contains an empty path")
+
     data_chart = str(tools.get("data_chart", "")).lower()
     if data_chart not in {"matplotlib", "r-ggplot2", "gnuplot", "tikz"}:
         problems.append("data_chart must be a controlled vector-first tool")
@@ -463,6 +472,17 @@ def _manifest_audit(root: Path, style: dict[str, Any], strict: bool) -> tuple[li
                 problems.append(f"{figure_id}: diagram_style must be mono, plain, or modern")
             elif diagram_style != global_diagram:
                 problems.append(f"{figure_id}: diagram_style does not match the global diagram family")
+            diagram_layout = str(item.get("diagram_layout", "")).strip().lower()
+            layout_role = str(item.get("argument_role", "")).strip().lower()
+            layout_rationale = str(item.get("layout_rationale", "")).strip()
+            if not diagram_layout and not strict:
+                warnings.append(
+                    f"{figure_id}: no diagram_layout declared; declare a layout family "
+                    "and a layout_rationale"
+                )
+            else:
+                for message in validate_layout_record(diagram_layout, layout_role, layout_rationale, strict=strict):
+                    problems.append(f"{figure_id}: {message}")
 
         series_colors = item.get("series_colors")
         if isinstance(series_colors, list) and len(series_colors) >= 2:

@@ -1,8 +1,8 @@
 ---
-name: quantitative-modeling-paper-v0-7-3-beta
+name: quantitative-modeling-paper-v0-7-4-beta
 description: Build, write, and audit an end-to-end quantitative modeling paper with an execution preflight, a compact judge-facing paper shape (one-page restatement, short assumption bullets, one-question-one-model sections, answer-first figures, no body bold, fixed validation-then-generalization ending), an agent-facing math worklog that survives context compaction, source-ranked competition rules, preserved stage workflow, integrated claim-trace and Z3-Z5 review gates, portable self-checks, neutral configurable HTTP identity, generic problem-type catalog, corpus-derived structure benchmarks, semantic figure checks with color-contrast enforcement, dynamic problem formulation, existence-and-claim verified literature, local static paper-library learning, local-only similarity screening with an explicit user threshold, and PDF compliance checks. Use whenever the user asks for 数学建模、统计建模、数据分析竞赛、课程设计、科研复现、竞赛论文、建模报告、结果图表、论文质量改进、优秀论文学习、官方论文爬取分析、LaTeX 论文 or wants to continue, repair, or rewrite an existing modeling-paper workspace, even if they do not name this skill explicitly.
 metadata:
-  version: "0.7.3-beta"
+  version: "0.7.4-beta"
   channel: "beta-source-iteration"
   author: "椎名祈り"
   source: "GitHub"
@@ -41,38 +41,29 @@ current template/rules or acts as factual or layout authority.
 - Treat the user's source files and executable outputs as authoritative. Never
   invent a problem constraint, data value, result, citation, file path, or check
   result that is not present in the workspace or returned by a source.
-- Keep reference precedence explicit: current user/organizer rules and template
-  govern layout; source data, code, and computed results govern facts; the local
-  static paper library and other benchmark corpora are one secondary reference
-  for reasoning and writing moves only.
+- Keep reference precedence explicit: user/organizer rules and template govern
+  layout; source data, code, and results govern facts; benchmark corpora are a
+  secondary reference for reasoning and writing moves only.
 - Keep a written boundary between what was verified, what is uncertain, and what
   could not be checked. Missing checks are not passes.
 - Reuse existing artifacts and user edits. Do not regenerate unrelated code,
   figures, chapters, or references.
-- Match the user's current competition template and language. Before writing or
-  compiling a paper, require a user-confirmed `analysis/FORMAT_AUTHORITY.json`.
-  If the user has not answered the layout questions or supplied the template or
-  organizer rules, analysis, modeling, computation, evidence figures, literature
-  verification, and competition-isolated corpus learning may continue, but
-  manuscript drafting, final layout, and PDF compilation must not.
-- Learn rhetorical moves and prose logic from benchmark papers, not their page
-  furniture. A table of contents, cover, section page breaks, heading numbering,
-  margins, fonts, and float placement are template decisions. Do not copy them
-  merely because benchmark papers contain them.
-- Do not add a table of contents unless the current competition rules, user
-  instructions, or supplied template explicitly require one. Many modeling
-  competition papers, including typical 高教社杯 submissions, omit it. If it is
-  explicitly prohibited, omit it; if the rule is silent, omit it.
-- Within the user-confirmed layout, let body sections flow continuously unless
-  the template requires otherwise. Do not use `\clearpage`,
-  `\newpage`, `\pagebreak`, enlarged paragraph spacing, oversized figures, or
-  blank space to stretch a short manuscript to a page target. Manual page breaks
-  are reserved for an explicit template requirement and the boundary before
-  references or appendices.
+- Match the user's template and language; before writing or compiling a paper,
+  require a user-confirmed `analysis/FORMAT_AUTHORITY.json`. Without it, analysis,
+  modeling, computation, figures, literature, and corpus learning may continue,
+  but manuscript drafting, final layout, and PDF compilation must not.
+- Learn rhetorical moves from benchmark papers, not their page furniture: TOC,
+  cover, page breaks, heading numbering, margins, fonts, and float placement are
+  template decisions.
+- Do not add a table of contents unless the rules, user, or template require it;
+  many 高教社杯 papers omit it, and if it is prohibited or unmentioned, omit it.
+- Within the confirmed layout, let body sections flow continuously. Do not use
+  `\clearpage`, `\newpage`, `\pagebreak`, enlarged spacing, oversized figures,
+  or blank space to stretch a short manuscript; manual page breaks are reserved
+  for an explicit template requirement and the boundary before references.
 - A requested body length such as 30 pages is a content-depth target, not a
-  layout-padding target. If a continuous manuscript is short, add substantive
-  derivation, comparison, validation, mechanism, uncertainty, or generalization;
-  never manufacture pages with page breaks or whitespace.
+  padding target; if short, add derivation, comparison, validation, mechanism,
+  uncertainty, or generalization, never page breaks or whitespace.
 - Treat the user's current rules, template, and problem package as the authority.
   Parse them before writing; do not turn a previous competition's section order,
   page limit, anonymity rule, or palette into a universal rule.
@@ -130,19 +121,16 @@ current template/rules or acts as factual or layout authority.
   "Problem 1, Problem 2" paragraphs are allowed when each paragraph explains a
   new mechanism, comparison, consequence, and boundary rather than only listing
   steps and outputs.
-- Body text carries no bold emphasis: no `\textbf`, `\bfseries`, or `{\bf ...}`.
-  Use sectioning, equation display, table structure, figure annotation, and a
-  short answer-first lead sentence instead. Mathematical `\mathbf`/`\bm` for
-  vectors and matrices is notation, not emphasis. The abstract may keep one to
-  three decisive values when the template permits emphasis. If the template
-  forbids all emphasis, record the prohibition as `not_applicable`.
-- Keep the abstract typographically readable. Normal body-sized or slightly
-  smaller type is preferred; never compress it to 5-hao merely to force a long
-  abstract onto one page. Compress reasoning, not legibility.
-- For multi-question modeling papers, strongly recommend one overall
-  technical-route figure that connects data/assumptions, model construction,
-  solution, settlement/evaluation, and validation. It should show dependency and
-  feedback, not decorate the page.
+- Body text carries no bold emphasis: no `\textbf`, `\bfseries`, or `{\bf ...}`;
+  use sectioning, equations, tables, figure annotation, and an answer-first lead
+  sentence. `\mathbf`/`\bm` on vectors is notation, not emphasis; keep one to
+  three decisive abstract values only where the template permits emphasis, and
+  record a blanket prohibition as `not_applicable`.
+- Keep the abstract readable: body-sized or slightly smaller type, never 5-hao
+  compressed to force a long abstract onto one page.
+- For multi-question papers, expect one technical-route figure that shows
+  dependency and feedback across data, model, solution, settlement, and
+  validation; it is evidence, not decoration.
 - Scan paragraph openings for repeated formulaic contrasts such as
   "不是……而是……", "并非……而是……", and equivalent fillers. Scientific contrast is
   allowed, but repeated rhetorical skeletons make the paper read like generated
@@ -181,7 +169,7 @@ Read only the reference needed for the current stage.
 | 1. Problem formulation | Problem statement is available | `references/analysis.md`, `references/problem-formulation.md` | `PROBLEM_FORMULATION.md`, `analysis/PROBLEM_ANALYSIS.md`, facts and capability inputs |
 | 2. Modeling | Analysis passes | `references/modeling.md`, `references/math-worklog.md` | `model/MODELING_REPORT.md`, `model/MODEL_CONTRACT.json`, `work/MATH_WORKLOG.md` with a verified entry |
 | 3. Implementation | Model contract passes | `references/coding.md`, `references/math-worklog.md` | reproducible code, updated `work/MATH_WORKLOG.md`, `RESULTS.json`, `RESULTS.md`, capability audit |
-| 4. Figures | Results exist | `references/figures.md` | figure files, semantic schema-2 `FIGURES.json`, varied chart types, contrast-checked palette, `FIGURE_REPORT.md` |
+| 4. Figures | Results exist | `references/figures.md`, `references/route-diagram.md` | figure files, semantic schema-2 `FIGURES.json`, varied chart types, declared diagram layouts with rationale, contrast-checked palette, measured geometry audit, `FIGURE_REPORT.md` |
 | 5. Writing | Preflight is ready, results/figures exist, and the user has confirmed `FORMAT_AUTHORITY.json` | `references/writing.md`, `references/paper-shape.md`, `references/gate-integration.md` | manuscript that passes the paper-shape checks, `paper/CLAIM_TRACE.json`, and fresh math-proof/cross/rubric/repair verdicts with repair evidence |
 | Literature | Any citation is needed | `references/literature.md` | verified ledger, `references/CITATION_CLAIMS.jsonl`, and `references/LITERATURE_AUDIT.json` |
 | 6. Compilation | Source is complete, and the user has confirmed `FORMAT_AUTHORITY.json` | `references/compilation.md`, `references/gate-integration.md` | final PDF, compile report, and fresh format/verify verdicts |
@@ -434,6 +422,17 @@ differ: palette and `series_colors` stay at or above CIELAB deltaE 12, and a
 diagram accent at or above deltaE 15 from its tint. Flowcharts declare
 `diagram_style` (`mono`, `plain`, or `modern`) and never reuse near-identical or
 rainbow colors for different process roles.
+
+Non-data figures also declare `diagram_layout` and `layout_rationale`; the layout
+must fit `argument_role` (`problem_framing` is never a bare pipeline,
+`solution_convergence` is only a `loop`, and two diagrams use two layouts).
+Reference diagrams come from a configurable folder (default
+`figures/diagram_templates/`; also `--dir`, `QMP_DIAGRAM_TEMPLATES`,
+`STYLE.json`/`FIGURES.json` `diagram_templates`). Declaration is not measurement:
+run `python <skill-root>/scripts/diagram_kit.py geometry --root <workspace>
+--strict` and treat clipping, text overlap, cross-panel intrusion,
+legend-over-data, annotation-over-curve, and axis-label collisions as blocking;
+see `references/route-diagram.md`.
 
 ## Completion
 

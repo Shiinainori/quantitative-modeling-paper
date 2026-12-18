@@ -39,7 +39,7 @@ class SelfCheckTests(unittest.TestCase):
         result = audit(root)
         self.assertEqual(result["skill_root"], ".")
         self.assertEqual(result["skill_root_name"], root.name)
-        self.assertEqual(result["skill_name"], "quantitative-modeling-paper-v0-7-3-beta")
+        self.assertEqual(result["skill_name"], root.name)
         self.assertTrue(result["passed"])
         self.assertNotIn(str(Path.home()), json.dumps(result, ensure_ascii=False))
 

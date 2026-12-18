@@ -11,6 +11,7 @@ from pathlib import Path
 from typing import Any, Callable
 
 from common import load_json, read_text, sha256_file, utc_now, write_json_atomic
+from diagram_kit import validate_manifest_diagrams
 from figure_style import audit_root as audit_figure_style
 from gate_check import (
     GATES,
@@ -674,6 +675,22 @@ def _check_figures(root: Path, allow_no_figures: bool) -> list[dict[str, Any]]:
                 },
             }
         )
+    if gate_profile(root) == "integrated" and isinstance(figures, list):
+        diagram_result = validate_manifest_diagrams(manifest, style=load_json(style_path), root=root)
+        if diagram_result["diagrams"]:
+            checks.append(
+                {
+                    "name": "diagram layouts are declared and role-appropriate",
+                    "passed": not diagram_result["problems"],
+                    "path": str(manifest_path),
+                    "detail": {
+                        "diagrams": len(diagram_result["diagrams"]),
+                        "layouts": diagram_result["layouts"],
+                        "problems": diagram_result["problems"][:8],
+                        "warnings": diagram_result["warnings"][:8],
+                    },
+                }
+            )
     return checks
 
 

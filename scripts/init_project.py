@@ -11,7 +11,7 @@ from common import utc_now, write_json_atomic
 from figure_style import DEFAULT_STYLE
 
 
-SKILL_NAME = "quantitative-modeling-paper-v0-7-3-beta"
+SKILL_NAME = "quantitative-modeling-paper-v0-7-4-beta"
 
 
 DIRECTORIES = (

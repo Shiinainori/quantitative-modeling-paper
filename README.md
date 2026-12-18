@@ -1,14 +1,14 @@
 # Quantitative Modeling Paper
 
-`quantitative-modeling-paper-v0-7-3-beta` is a portable skill for evidence-backed
+`quantitative-modeling-paper-v0-7-4-beta` is a portable skill for evidence-backed
 modeling, academic writing, literature verification, figure review, and
 text-readable PDF delivery. The repository URL retains its original `v0.5`
 name for continuity; the source tree in this iteration is skill version
-`0.7.3-beta`.
+`0.7.4-beta`.
 
 ## Iteration Status
 
-- Version: `0.7.3-beta`
+- Version: `0.7.4-beta`
 - Author: 椎名祈り
 - Channel: beta source iteration
 - Release policy: the verified `v0.7.1` release remains the stable downloadable
@@ -34,6 +34,12 @@ name for continuity; the source tree in this iteration is skill version
   remains one secondary reference rather than an authority.
 - Audits argument roles, body continuity, assumptions, model generalization,
   figure variety, palette color contrast, tables, and PDF readability.
+- Requires each diagram figure to declare a layout family and rationale that fit
+  its argument role, rejects a single reused pipeline, and reads reference
+  diagrams from a configurable template folder instead of a hard-coded path.
+- Measures rendered figure geometry (clipping, text overlap, cross-panel label
+  intrusion, legend-over-data, annotation-over-curve, axis-label crowding) and
+  treats errors as blocking.
 - Verifies cited works through provider records and retained raw evidence;
   citations cannot be invented from model memory.
 - Supports local-only similarity screening with an explicit user threshold and
