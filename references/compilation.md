@@ -74,6 +74,10 @@ Check:
   are used merely to reach a body-page target;
 - the PDF has no unexplained half-empty pages, orphaned headings, or large
   bottom whitespace caused by manual page breaks;
+- `page_layout_check.py --strict` reports no half-empty page, bottom void, or
+  internal float void; see `references/page-layout.md` for the measured signals,
+  the body-range rule, and the repair constraint (move the float or cut prose,
+  never pad with spacing);
 - no known clipping, missing glyphs, or unreadable figures;
 - `literature_gate.py` strict audit passes;
 - `plagiarism_check.py` local-only audit passes against the final PDF with the
@@ -105,6 +109,7 @@ The submission is not complete when:
 - a citation is unverified;
 - a required figure is missing;
 - the document still contains placeholders;
+- the page-layout audit is missing, stale, or reports a blocking page;
 - the literature audit is unavailable or failed;
 - the local similarity audit is unavailable, failed, not bound to the final PDF,
   or uses a threshold that was not explicitly supplied by the user;

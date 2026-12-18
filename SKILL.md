@@ -81,10 +81,8 @@ current template/rules or acts as factual or layout authority.
   exists to trigger a substantive check for missing derivation, comparison,
   validation, mechanism, and generalization.
 - Use the neutral default HTTP identity already defined by the bundled tools,
-  and use the same identity for `robots.txt` checks and page requests. Override
-  both crawling and literature clients with the
-  `QUANTITATIVE_MODELING_PAPER_USER_AGENT` environment variable when a user or
-  provider requires a different identifiable identity.
+  and the same identity for `robots.txt` checks and page requests. Override it
+  with `QUANTITATIVE_MODELING_PAPER_USER_AGENT` when a provider requires one.
 - Persist no absolute host path, home-directory name, or username in portable
   reports. A self-check report identifies its tree by `.` and the skill directory
   name, not by the machine it ran on.
@@ -172,7 +170,7 @@ Read only the reference needed for the current stage.
 | 4. Figures | Results exist | `references/figures.md`, `references/route-diagram.md` | figure files, semantic schema-2 `FIGURES.json`, varied chart types, declared diagram layouts with rationale, contrast-checked palette, measured geometry audit, `FIGURE_REPORT.md` |
 | 5. Writing | Preflight is ready, results/figures exist, and the user has confirmed `FORMAT_AUTHORITY.json` | `references/writing.md`, `references/paper-shape.md`, `references/gate-integration.md` | manuscript that passes the paper-shape checks, `paper/CLAIM_TRACE.json`, and fresh math-proof/cross/rubric/repair verdicts with repair evidence |
 | Literature | Any citation is needed | `references/literature.md` | verified ledger, `references/CITATION_CLAIMS.jsonl`, and `references/LITERATURE_AUDIT.json` |
-| 6. Compilation | Source is complete, and the user has confirmed `FORMAT_AUTHORITY.json` | `references/compilation.md`, `references/gate-integration.md` | final PDF, compile report, and fresh format/verify verdicts |
+| 6. Compilation | Source is complete, and the user has confirmed `FORMAT_AUTHORITY.json` | `references/compilation.md`, `references/page-layout.md`, `references/gate-integration.md` | final PDF, compile report, page-layout audit, and fresh format/verify verdicts |
 | 7. Similarity screening | Final PDF and local corpus exist | `references/plagiarism-screening.md`, `references/gate-integration.md` | explicit user threshold, local similarity audit, and delivery verdict |
 | Final review | Before reporting completion | `references/review-gates.md`, `references/gate-integration.md` | fresh workflow/gate checks, structure, figures, literature, similarity, and self-check receipts |
 | Benchmark learning | User requests learning from public reports/papers | `references/source-learning.md`, `references/benchmark-task-mapping.md` | source registry, request log, `CORPUS_NOTES.md`, `BENCHMARK_TASK_MAP.md`, copyright/context limits |
@@ -237,6 +235,7 @@ python <skill-root>/scripts/literature_gate.py search "<query>" --ledger <worksp
 python <skill-root>/scripts/literature_gate.py doi "10.xxxx/xxxxx" --ledger <workspace>/references/literature.jsonl
 python <skill-root>/scripts/literature_gate.py audit --ledger <workspace>/references/literature.jsonl --claims <workspace>/references/CITATION_CLAIMS.jsonl --bib <workspace>/paper/references.bib --paper <workspace>/paper --online required --strict
 python <skill-root>/scripts/figure_style.py audit --root <workspace> --strict
+python <skill-root>/scripts/page_layout_check.py --root <workspace> --strict
 python <skill-root>/scripts/paper_structure.py audit --input <workspace>/paper/main.pdf --problem-type <generic-type> --requirements <workspace>/analysis/COMPETITION_REQUIREMENTS.json --benchmark <skill-root>/assets/PAPER_STRUCTURE_BENCHMARKS.json --out <workspace>/audit/PAPER_STRUCTURE_AUDIT.json --report <workspace>/audit/PAPER_STRUCTURE_AUDIT.md --strict
 python <skill-root>/scripts/paper_quality_audit.py --candidate <workspace>/paper/main.tex --reference <benchmark-paper> --report <workspace>/audit/PAPER_QUALITY_AUDIT.md --strict
 python <skill-root>/scripts/plagiarism_check.py --candidate <workspace>/paper/main.pdf --references <local-reference-corpus> --threshold-percent <user-specified-value> --report <workspace>/references/SIMILARITY_AUDIT.json
@@ -451,7 +450,9 @@ Before saying the work is complete:
 3. Run `problem_formulation_check.py` and manually inspect the question ladder.
 4. Confirm the table of contents and manual page breaks follow the supplied
    rules. Run the writing-stage workflow check and revise any unnecessary TOC or
-   body page padding before the first full layout review.
+   body page padding before the first full layout review. Then run
+   `page_layout_check.py --strict`; a half-empty page or internal float void
+   blocks delivery.
 5. Run `paper_structure.py audit` immediately after the first PDF draft, then
    revise structure and run it again after final compilation.
 6. Run `paper_quality_audit.py` after drafting and after final compilation.
@@ -472,10 +473,9 @@ Before saying the work is complete:
    unresolved limitations.
 13. Confirm the paper shape checks pass, a readable abstract, an overall
    technical route for multi-question work, and no repeated contrast templates.
-14. Confirm the appendix reads as a clean reproducibility record: it states the
-   environment and dependencies, groups code by question or function, and
-   contains no audit files, build reports, workflow instructions, or
-   future-author directives.
+14. Confirm the appendix is a clean reproducibility record: environment and
+   dependencies stated, code grouped by question, and no audit files, build
+   reports, workflow instructions, or future-author directives.
 
 Read `references/review-gates.md` and `references/gate-integration.md` before
 the final status report.

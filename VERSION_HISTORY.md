@@ -1,5 +1,29 @@
 # Version History
 
+## 0.7.4-beta.1: Page-Level Float and Half-Empty Page Audit
+
+- Adds `scripts/page_layout_check.py`, which renders the compiled PDF and
+  measures per-page ink density, bottom whitespace, and the longest internal
+  all-white band. Source-only checks cannot see these defects: a `[htbp]` float
+  pushed to a page foot leaves a fully white strip that looks like ordinary text
+  to any grep or LaTeX-source audit.
+- Blocks `near-blank`, `half-empty` (under 45% of the body median ink),
+  `bottom void` and `internal float void` pages. A page number or running foot
+  is excluded from the content span, so a centred page number cannot hide a
+  bottom gap. Warnings (45-55% of median, a wide internal band, or large bottom
+  whitespace) become blocking under `--strict`.
+- Computes the median over body pages only; the default body range ends at the
+  page that opens with an `附录`/`Appendix` heading, because code appendices are
+  sparser and would bias the threshold. `--body-start`/`--body-end` override it.
+- Writes `audit/PAGE_LAYOUT.json` and is wired into the `compile` stage of
+  `workflow_check.py`; an unreadable or unrenderable PDF is reported as
+  not-applicable rather than silently passing.
+- Calibrated on the 0.7.2 and 0.7.3 outputs: the 0.7.3 PDF's pages 5, 9 and 16
+  and the 0.7.2 PDF's page 23 are flagged, while normal prose pages and code
+  listings are not.
+- Adds `references/page-layout.md` and updates `references/compilation.md`,
+  `SKILL.md`, and the test suite (140 tests).
+
 ## 0.7.4-beta: Diagram Layout System and Measured Figure Geometry
 
 - Replaces the declaration-only diagram check with a layout registry. Every

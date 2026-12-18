@@ -1117,6 +1117,29 @@ def _check_compile(root: Path, allow_no_literature: bool) -> list[dict[str, Any]
             "path": str(pdf_path),
         }
     )
+    if pdf_ok:
+        from page_layout_check import audit as audit_page_layout
+
+        layout = audit_page_layout(root, strict=True)
+        applicable = layout["status"] not in {"unavailable", "unreadable"}
+        entry: dict[str, Any] = {
+            "name": "no half-empty pages or float voids in the final PDF",
+            "passed": layout["passed"] or not applicable,
+            "path": str(root / "audit" / "PAGE_LAYOUT.json"),
+            "detail": (
+                f"{layout['summary']['problems']} problems on "
+                f"{layout['summary']['flagged_pages']} pages, body "
+                f"{layout['body']['start']}-{layout['body']['end']}, "
+                f"median ink {layout['body']['median_density']}"
+                if applicable
+                else layout["status"]
+            ),
+        }
+        if not applicable:
+            entry["status"] = "not_applicable"
+        elif layout["problems"]:
+            entry["problems"] = layout["problems"][:5]
+        checks.append(entry)
 
     audit_path = root / "references" / "LITERATURE_AUDIT.json"
     audit = load_json(audit_path)

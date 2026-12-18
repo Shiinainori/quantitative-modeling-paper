@@ -40,6 +40,9 @@ name for continuity; the source tree in this iteration is skill version
 - Measures rendered figure geometry (clipping, text overlap, cross-panel label
   intrusion, legend-over-data, annotation-over-curve, axis-label crowding) and
   treats errors as blocking.
+- Renders the compiled PDF page by page and blocks half-empty pages, bottom
+  voids, and internal float voids left by `[htbp]` placement, using body-relative
+  ink density and internal white-band measurement.
 - Verifies cited works through provider records and retained raw evidence;
   citations cannot be invented from model memory.
 - Supports local-only similarity screening with an explicit user threshold and
@@ -71,6 +74,7 @@ python -m pip install -r requirements-dev.txt
 python -m unittest discover -s tests -p "test_*.py"
 python scripts/self_check.py --root .
 python scripts/skill_manifest.py --root . --check
+python scripts/page_layout_check.py --root ./paper-project --strict
 ```
 
 ## Main Workflow

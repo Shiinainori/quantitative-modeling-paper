@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-18T17:05:33Z",
+  "generated_at": "2026-12-18T17:34:31Z",
   "skill_root": ".",
-  "skill_root_name": "quantitative-modeling-paper-v0-7-1",
+  "skill_root_name": "quantitative-modeling-paper-v0-7-4-beta",
   "skill_name": "quantitative-modeling-paper-v0-7-4-beta",
   "passed": true,
   "summary": {
@@ -27,7 +27,7 @@
     {
       "name": "skill directory matches frontmatter skill family",
       "passed": true,
-      "detail": "quantitative-modeling-paper-v0-7-1 / quantitative-modeling-paper-v0-7-4-beta"
+      "detail": "quantitative-modeling-paper-v0-7-4-beta / quantitative-modeling-paper-v0-7-4-beta"
     },
     {
       "name": "SKILL.md stays within progressive-disclosure budget",
@@ -57,7 +57,7 @@
     {
       "name": "bundled scripts found",
       "passed": true,
-      "detail": 16
+      "detail": 17
     },
     {
       "name": "all scripts compile",
