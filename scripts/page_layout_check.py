@@ -13,6 +13,7 @@ inventing a verdict.
 from __future__ import annotations
 
 import argparse
+import re
 from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Any
@@ -22,7 +23,10 @@ from common import utc_now, write_json_atomic
 
 INK_THRESHOLD = 200
 WHITE_PIXELS_PER_ROW = 2
-APPENDIX_MARKERS = ("\u9644\u5f55", "Appendix")
+APPENDIX_HEADING_RE = re.compile(
+    r"^(?:[一二三四五六七八九十]+、)?\s*(?:附\s*录|Appendix)\s*[A-Z0-9一二三四五六七八九十]*$",
+    re.IGNORECASE,
+)
 
 
 @dataclass
@@ -142,7 +146,7 @@ def _measure(rows: list[int], width: int, height: int) -> dict[str, Any]:
     }
 
 
-def _page_text(page: Any, limit: int = 600) -> str:
+def _page_text(page: Any, limit: int = 1800) -> str:
     try:
         textpage = page.get_textpage()
     except Exception:
@@ -157,14 +161,12 @@ def _page_text(page: Any, limit: int = 600) -> str:
 
 
 def _is_appendix_start(text: str) -> bool:
-    for line in text.splitlines()[:8]:
+    """True only for a real appendix heading line, not a table row like '附录 3 56.7'."""
+
+    for line in text.splitlines()[:40]:
         stripped = "".join(line.split())
-        if not stripped:
-            continue
-        for marker in APPENDIX_MARKERS:
-            index = stripped.find(marker)
-            if 0 <= index <= 12 and len(stripped) - index <= len(marker) + 24:
-                return True
+        if stripped and APPENDIX_HEADING_RE.match(stripped):
+            return True
     return False
 
 
@@ -204,8 +206,11 @@ def _body_range(pages: list[dict[str, Any]], body_start: int | None, body_end: i
         end = body_end
     else:
         end = len(pages)
+        # The appendix opens after the bulk of the document; ignore a stray
+        # '附录' label in an early table.
+        floor = max(start, len(pages) // 2)
         for record in pages:
-            if record["page"] > start and record.get("appendix"):
+            if record["page"] > floor and record.get("appendix"):
                 end = record["page"] - 1
                 break
     return start, min(len(pages), end)
@@ -233,8 +238,12 @@ def classify(record: dict[str, Any], median: float, limits: Thresholds) -> tuple
     if density < limits.near_blank:
         errors.append(f"near-blank page ({density:.4f} ink) inside the body")
         return errors, warnings
-    if ratio < limits.error_ratio:
-        errors.append(f"half-empty page ({ratio:.0%} of body median ink)")
+    # A figure-heavy page is legitimately low-ink but visually full, so low density
+    # alone is not a defect: require an actual structural hole (a wide internal band
+    # or bottom whitespace) before treating low ink as a half-empty page.
+    structural_hole = record["internal_band"] >= 0.10 or record["bottom_gap"] >= 0.20
+    if ratio < limits.error_ratio and structural_hole:
+        errors.append(f"half-empty page ({ratio:.0%} of body median ink with a structural gap)")
     if not trailing_page and record["bottom_gap"] >= limits.bottom_gap and ratio < limits.bottom_gap_ratio:
         errors.append(
             f"bottom void: content ends {record['bottom_gap']:.0%} above the page foot "
@@ -246,8 +255,6 @@ def classify(record: dict[str, Any], median: float, limits: Thresholds) -> tuple
             f"blocks at {ratio:.0%} of median ink"
         )
     if not errors:
-        if ratio < limits.warn_ratio:
-            warnings.append(f"low ink density ({ratio:.0%} of body median)")
         if record["internal_band"] >= limits.band_height:
             warnings.append(f"wide internal white band ({record['internal_band']:.0%} of page)")
         if not trailing_page and record["bottom_gap"] >= limits.bottom_gap:

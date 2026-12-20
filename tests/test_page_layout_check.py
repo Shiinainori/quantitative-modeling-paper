@@ -115,14 +115,15 @@ class PageLayoutCheckTest(unittest.TestCase):
 
     def test_classification_uses_median_ratio(self) -> None:
         limits = plc.Thresholds()
-        record = {"density": 0.02, "bottom_gap": 0.05, "internal_band": 0.0, "appendix": False}
+        record = {"density": 0.02, "bottom_gap": 0.05, "internal_band": 0.22, "appendix": False}
         errors, warnings = plc.classify(record, 0.08, limits)
         self.assertTrue(any("half-empty" in error for error in errors))
         self.assertEqual(warnings, [])
+        # Low ink alone on a figure-dense page is not a defect.
         record = {"density": 0.04, "bottom_gap": 0.05, "internal_band": 0.0, "appendix": False}
         errors, warnings = plc.classify(record, 0.08, limits)
         self.assertEqual(errors, [])
-        self.assertTrue(any("low ink" in warning for warning in warnings))
+        self.assertEqual(warnings, [])
 
     def test_float_void_needs_wide_band(self) -> None:
         limits = plc.Thresholds()
