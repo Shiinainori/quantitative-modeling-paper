@@ -115,4 +115,4 @@ provider responses unless redistribution is explicitly permitted.
 
 ## License
 
-MIT License. See `LICENSE`.
+MIT + No Capture License (MITNC-1.1). See `LICENSE`.
