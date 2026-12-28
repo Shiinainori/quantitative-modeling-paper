@@ -34,12 +34,13 @@ class Thresholds:
     """Calibrated on real competition PDFs; ratios are relative to the body median."""
 
     near_blank: float = 0.012
-    error_ratio: float = 0.45
+    error_ratio: float = 0.39
     warn_ratio: float = 0.55
-    band_height: float = 0.12
+    band_height: float = 0.10
     band_ratio: float = 0.80
     bottom_gap: float = 0.30
     bottom_gap_ratio: float = 0.70
+    structural_bottom: float = 0.16
 
 
 def _pdfium() -> Any:
@@ -241,7 +242,10 @@ def classify(record: dict[str, Any], median: float, limits: Thresholds) -> tuple
     # A figure-heavy page is legitimately low-ink but visually full, so low density
     # alone is not a defect: require an actual structural hole (a wide internal band
     # or bottom whitespace) before treating low ink as a half-empty page.
-    structural_hole = record["internal_band"] >= 0.10 or record["bottom_gap"] >= 0.20
+    structural_hole = (
+        record["internal_band"] >= limits.band_height
+        or record["bottom_gap"] >= limits.structural_bottom
+    )
     if ratio < limits.error_ratio and structural_hole:
         errors.append(f"half-empty page ({ratio:.0%} of body median ink with a structural gap)")
     if not trailing_page and record["bottom_gap"] >= limits.bottom_gap and ratio < limits.bottom_gap_ratio:
@@ -361,6 +365,8 @@ def _thresholds(args: argparse.Namespace) -> Thresholds:
         limits.band_height = args.band_height
     if args.bottom_gap is not None:
         limits.bottom_gap = args.bottom_gap
+    if args.structural_bottom is not None:
+        limits.structural_bottom = args.structural_bottom
     return limits
 
 
@@ -376,6 +382,11 @@ def main() -> int:
     parser.add_argument("--warn-ratio", type=float, help="low-ink warning threshold vs median")
     parser.add_argument("--band-height", type=float, help="internal white band, page fraction")
     parser.add_argument("--bottom-gap", type=float, help="bottom whitespace, page fraction")
+    parser.add_argument(
+        "--structural-bottom",
+        type=float,
+        help="bottom gap that counts as a structural hole for low-ink pages",
+    )
     parser.add_argument("--strict", action="store_true", help="treat warnings as failures")
     args = parser.parse_args()
 

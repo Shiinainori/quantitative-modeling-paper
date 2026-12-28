@@ -78,6 +78,9 @@ Check:
   internal float void; see `references/page-layout.md` for the measured signals,
   the body-range rule, and the repair constraint (move the float or cut prose,
   never pad with spacing);
+- the abstract page carries a title above the abstract heading and the abstract
+  font size matches the body; `paper_typography_check.py --strict` reports no
+  missing title and no abstract/body size mismatch (`audit/TYPOGRAPHY.json`);
 - no known clipping, missing glyphs, or unreadable figures;
 - `literature_gate.py` strict audit passes;
 - `plagiarism_check.py` local-only audit passes against the final PDF with the

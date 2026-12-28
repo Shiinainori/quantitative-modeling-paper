@@ -236,6 +236,7 @@ python <skill-root>/scripts/literature_gate.py doi "10.xxxx/xxxxx" --ledger <wor
 python <skill-root>/scripts/literature_gate.py audit --ledger <workspace>/references/literature.jsonl --claims <workspace>/references/CITATION_CLAIMS.jsonl --bib <workspace>/paper/references.bib --paper <workspace>/paper --online required --strict
 python <skill-root>/scripts/figure_style.py audit --root <workspace> --strict
 python <skill-root>/scripts/page_layout_check.py --root <workspace> --strict
+python <skill-root>/scripts/paper_typography_check.py --root <workspace> --strict
 python <skill-root>/scripts/paper_structure.py audit --input <workspace>/paper/main.pdf --problem-type <generic-type> --requirements <workspace>/analysis/COMPETITION_REQUIREMENTS.json --benchmark <skill-root>/assets/PAPER_STRUCTURE_BENCHMARKS.json --out <workspace>/audit/PAPER_STRUCTURE_AUDIT.json --report <workspace>/audit/PAPER_STRUCTURE_AUDIT.md --strict
 python <skill-root>/scripts/paper_quality_audit.py --candidate <workspace>/paper/main.tex --reference <benchmark-paper> --report <workspace>/audit/PAPER_QUALITY_AUDIT.md --strict
 python <skill-root>/scripts/plagiarism_check.py --candidate <workspace>/paper/main.pdf --references <local-reference-corpus> --threshold-percent <user-specified-value> --report <workspace>/references/SIMILARITY_AUDIT.json
@@ -448,11 +449,11 @@ Before saying the work is complete:
    unresolved rules and that `PAPER_STRUCTURE_PLAN.md` follows the supplied
    template where one exists.
 3. Run `problem_formulation_check.py` and manually inspect the question ladder.
-4. Confirm the table of contents and manual page breaks follow the supplied
-   rules. Run the writing-stage workflow check and revise any unnecessary TOC or
-   body page padding before the first full layout review. Then run
-   `page_layout_check.py --strict`; a half-empty page or internal float void
-   blocks delivery.
+4. Confirm TOC and manual page breaks follow the supplied rules; run the
+   writing-stage check and revise unnecessary TOC or body page padding before
+   the first layout review. Then run `page_layout_check.py --strict` (no
+   half-empty page or internal float void) and `paper_typography_check.py
+   --strict` (title present, abstract font matches body); any failure blocks.
 5. Run `paper_structure.py audit` immediately after the first PDF draft, then
    revise structure and run it again after final compilation.
 6. Run `paper_quality_audit.py` after drafting and after final compilation.

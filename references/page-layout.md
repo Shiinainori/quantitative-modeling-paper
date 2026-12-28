@@ -42,26 +42,54 @@ workspace uses a different structure, pass `--body-start` / `--body-end`.
 Blocking (problem):
 
 - `near-blank page`: density below 0.012 inside the body.
-- `half-empty page`: density below 45% of the body median.
+- `half-empty page`: density below 39% of the body median **and** a structural
+  hole (an internal white band of 10% or more, or a bottom gap of 16% or more).
+  A figure-only page can be legitimately sparse, so low ink alone is not a
+  defect; the gate requires a visible hole. The 39% line catches a table-only
+  float page at about 36% ink while an acceptable distributed figure page at
+  about 40% ink stays clean.
 - `bottom void`: bottom whitespace of 30% or more while density is below 70% of
   the median.
-- `float void`: an internal white band of 12% or more of the page height while
+- `float void`: an internal white band of 10% or more of the page height while
   density is below 80% of the median.
 
 Warning, and blocking under `--strict`:
 
-- density between 45% and 55% of the median;
-- an internal band of 12% or more with otherwise normal density;
+- an internal band of 10% or more with otherwise normal density;
 - bottom whitespace of 30% or more with otherwise normal density.
 
 The last body page is exempt from the two bottom-whitespace rules: a short final
 page followed by an appendix that starts on a fresh page is correct typesetting.
 Density and internal-band checks still apply there.
 
-Calibration on real submissions: a 52-page 0.7.3 PDF flagged pages 5, 9, and 16
-(model-assumption page ending early, and two pages where floats left a table or
-figure stranded); a 60-page 0.7.2 PDF flagged page 23 (figure followed by a third
-of a page of white). Normal text pages and code listings were not flagged.
+Calibration on real submissions: the 56-page 0.7.4-2 PDF had table-only float
+pages 9 and 14 at 36%/31% of median ink with 17-19% bottom gaps; with these
+thresholds both are flagged. After the tables were compacted and placed inline,
+the 55-page PDF's sparsest page is a distributed figure page at 40.1% ink and
+passes. A 52-page 0.7.3 PDF flagged pages 5, 9, and 16; a 60-page 0.7.2 PDF
+flagged page 23. Normal text pages and code listings were not flagged.
+
+## Typography gate
+
+`scripts/paper_typography_check.py` reads per-character font sizes from the
+compiled PDF and blocks two defects that text checks cannot see:
+
+```text
+python <skill-root>/scripts/paper_typography_check.py --root <workspace> --strict
+```
+
+- **missing title**: the abstract page (default page 1) must contain a text run
+  at least 1.20x the body font size, with at least four characters, above the
+  abstract heading (`摘要` / `Abstract`);
+- **abstract body size differs from the body**: the dominant abstract font size
+  must be within +/-8% of the dominant body font size. An abstract set in 10.5pt
+  while the body is 12pt fails.
+
+The report is written to `audit/TYPOGRAPHY.json`. Defaults: abstract page 1,
+body pages 2 through the page before the appendix. Override with
+`--abstract-page`, `--body-start`, `--body-end`, `--title-ratio`, or
+`--abstract-tolerance`. Without `pypdfium2` the audit reports `unavailable`
+rather than inventing a verdict.
 
 ## Repair
 

@@ -1141,6 +1141,27 @@ def _check_compile(root: Path, allow_no_literature: bool) -> list[dict[str, Any]
             entry["problems"] = layout["problems"][:5]
         checks.append(entry)
 
+        from paper_typography_check import audit as audit_typography
+
+        typography = audit_typography(root, strict=True)
+        typography_applicable = typography["status"] not in {"unavailable", "unreadable"}
+        typography_entry: dict[str, Any] = {
+            "name": "title present and abstract font matches body",
+            "passed": typography["passed"] or not typography_applicable,
+            "path": str(root / "audit" / "TYPOGRAPHY.json"),
+            "detail": (
+                f"body {typography['body_size']}pt, abstract {typography['abstract_size']}pt, "
+                f"title {typography['title_size']}pt"
+                if typography_applicable
+                else typography["status"]
+            ),
+        }
+        if not typography_applicable:
+            typography_entry["status"] = "not_applicable"
+        elif typography["problems"]:
+            typography_entry["problems"] = typography["problems"][:5]
+        checks.append(typography_entry)
+
     audit_path = root / "references" / "LITERATURE_AUDIT.json"
     audit = load_json(audit_path)
     literature_ok = isinstance(audit, dict) and audit.get("passed") is True

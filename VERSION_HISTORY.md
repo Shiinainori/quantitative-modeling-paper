@@ -1,5 +1,21 @@
 # Version History
 
+## 0.7.4-beta.2: Title/Abstract Typography Gate and Tighter Float-Page Gating
+
+- Adds `scripts/paper_typography_check.py`, which reads per-character font sizes
+  from the compiled PDF and blocks a missing title (no text run at least 1.20x
+  the body size above the abstract heading) and an abstract whose dominant size
+  differs from the body by more than 8% (for example a 10.5pt abstract in a
+  12pt body). Writes `audit/TYPOGRAPHY.json`, is wired into the `compile` stage
+  of `workflow_check.py`, and degrades to `unavailable` without `pypdfium2`.
+- Tightens `page_layout_check.py`: `half-empty` now means below 39% of the body
+  median ink with a structural hole (internal band >= 10% or bottom gap >= 16%),
+  and the float-void band drops from 12% to 10%. The 0.7.4-2 table-only float
+  pages (36%/31% ink) now fail while a distributed figure page at 40.1% still
+  passes. Adds `--structural-bottom`.
+- Updates `references/page-layout.md`, `references/compilation.md`,
+  `references/writing.md`, `SKILL.md`, and the test suite (148 tests).
+
 ## 0.7.4-beta.1: Page-Level Float and Half-Empty Page Audit
 
 - Adds `scripts/page_layout_check.py`, which renders the compiled PDF and

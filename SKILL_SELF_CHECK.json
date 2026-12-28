@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-20T11:48:51Z",
+  "generated_at": "2026-12-28T08:13:40Z",
   "skill_root": ".",
   "skill_root_name": "quantitative-modeling-paper-v0-7-4-beta",
   "skill_name": "quantitative-modeling-paper-v0-7-4-beta",
@@ -32,7 +32,7 @@
     {
       "name": "SKILL.md stays within progressive-disclosure budget",
       "passed": true,
-      "detail": "499 lines"
+      "detail": "500 lines"
     },
     {
       "name": "no legacy runtime bindings",
@@ -57,7 +57,7 @@
     {
       "name": "bundled scripts found",
       "passed": true,
-      "detail": 17
+      "detail": 18
     },
     {
       "name": "all scripts compile",

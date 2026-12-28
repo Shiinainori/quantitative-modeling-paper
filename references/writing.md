@@ -176,6 +176,12 @@ Write the abstract after the main chapters. Include:
 
 Every number in the abstract must trace to a result key.
 
+The abstract page must carry a title above the abstract heading, and the
+abstract must be set in the same font size as the body. `paper_typography_check.py`
+blocks a missing title and an abstract that is smaller (or larger) than the body;
+do not let `ctexart`'s `abstract` environment silently drop the body down to
+`\small` (10.5pt).
+
 For each question, write one coherent paragraph containing:
 
 - the question-specific bottleneck;

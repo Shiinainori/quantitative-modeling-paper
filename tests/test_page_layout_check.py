@@ -134,6 +134,24 @@ class PageLayoutCheckTest(unittest.TestCase):
         errors, _ = plc.classify(record, 0.09, limits)
         self.assertEqual(errors, [])
 
+    def test_tightened_structural_rule_catches_distributed_table_page(self) -> None:
+        limits = plc.Thresholds()
+        # A table-only page at 36% of median ink with a 17% bottom gap must fail.
+        record = {"density": 0.0288, "bottom_gap": 0.17, "internal_band": 0.02, "appendix": False}
+        errors, _ = plc.classify(record, 0.08, limits)
+        self.assertTrue(any("half-empty" in error for error in errors), errors)
+        # An acceptable distributed figure page at 40% ink and a 19.6% bottom gap stays clean.
+        record = {"density": 0.0321, "bottom_gap": 0.196, "internal_band": 0.044, "appendix": False}
+        errors, warnings = plc.classify(record, 0.08, limits)
+        self.assertEqual(errors, [])
+        self.assertEqual(warnings, [])
+
+    def test_float_void_threshold_tightened_to_ten_percent(self) -> None:
+        limits = plc.Thresholds()
+        record = {"density": 0.06, "bottom_gap": 0.05, "internal_band": 0.10, "appendix": False}
+        errors, _ = plc.classify(record, 0.09, limits)
+        self.assertTrue(any("float void" in error for error in errors), errors)
+
     def test_last_body_page_allows_trailing_whitespace(self) -> None:
         limits = plc.Thresholds()
         record = {
